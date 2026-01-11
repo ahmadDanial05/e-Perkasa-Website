@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Senarai Sekolah | e-PERKASA PPD Kota Tinggi</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root{
+      --ppd-blue: #0d6efd;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --muted: #6c757d;
+      --radius: 10px;
+      --sidebar-w: 220px;
+    }
+    *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{margin:0;background:var(--bg);color:#222}
+    .app{display:flex;min-height:100vh}
+
+    /* SIDEBAR - Standardized style */
+    .sidebar{
+      width:var(--sidebar-w);
+      background: linear-gradient(180deg,#0b63e6 0%, #0b5ed7 45%, #0a4fc0 100%);
+      color:#fff;
+      padding:22px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      box-shadow: inset -6px 0 10px rgba(2,6,23,0.06);
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px;
+    }
+    .logo img{
+      width: 120px;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      padding: 5px;
+      object-fit: contain;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      background: white;
+      border-radius: 8px;
+    }
+    .logo h1{font-size:16px;margin:0;line-height:1;color:#eaf6ff;display:none}
+    .logo div{display:none}
+    .logo div small{display:block;color:rgba(255,255,255,0.9);font-size:12px}
+
+    .nav{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    .nav a{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:14px 12px;
+      border-radius:12px;
+      color:rgba(234,246,255,0.98);
+      text-decoration:none;
+      margin-bottom:4px;
+      transition:transform .12s ease, box-shadow .18s ease, background .18s ease;
+      font-weight:600;
+      font-size:16px;
+    }
+    .nav a i{
+      width:36px;
+      height:36px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+      color:rgba(255,255,255,0.95);
+      border-radius:8px;
+      background:transparent;
+      transition:background .12s ease, color .12s ease;
+    }
+
+    .nav a:hover{
+      transform:translateX(6px);
+      background: rgba(255,255,255,0.03);
+      box-shadow:0 8px 20px rgba(2,6,23,0.06);
+    }
+
+    .nav a.active{
+      background: linear-gradient(135deg,#33c281,#17a05f);
+      color:#ffffff;
+      box-shadow: 0 12px 30px rgba(17,92,59,0.18);
+      transform:translateX(6px);
+    }
+    .nav a.active i{
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(32,201,151,0.10);
+    }
+
+    .sidebar .footer{font-size:13px;color:rgba(255,255,255,0.85)}
+
+    /* MAIN */
+    .main{flex:1;padding:20px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 6px 18px rgba(20,20,50,0.06)}
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .filters select, .filters input{padding:10px;border-radius:8px;border:1px solid #ddd;background:#fff}
+    .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+    /* table */
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+    thead th{background:#f1f4f8;padding:12px;text-align:left;font-weight:600;border-bottom:1px solid #eee}
+    tbody td{padding:10px;border-bottom:1px solid #f2f4f6}
+    tbody tr:hover{background:#fbfbff}
+
+    /* small helpers */
+    .label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .stat-row{display:flex;gap:12px}
+    .stat{background:linear-gradient(90deg,#fff,#fbfdff);padding:12px;border-radius:8px;min-width:140px;display:flex;flex-direction:column}
+
+    /* Button styles from admin dashboard */
+    .glow-btn{position:relative;transition:box-shadow .25s, transform .1s}
+    .glow-btn:hover{box-shadow:0 10px 24px rgba(13,110,253,.25)}
+    .glow-btn:active{transform:translateY(1px)}
+    @keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(13,110,253,.55)}70%{box-shadow:0 0 0 10px rgba(13,110,253,0)}100%{box-shadow:0 0 0 0 rgba(13,110,253,0)}}
+    .glow-btn:active{animation:glowPulse .6s ease-out}
+
+    /* Sidebar handle */
+    #sidebar-handle{
+      position:fixed;
+      top:140px;
+      left:calc(var(--sidebar-w) - 18px);
+      z-index:1100;
+      background:#0d6efd;
+      color:#fff;
+      border:0;
+      border-radius:8px;
+      padding:8px 10px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(13,110,253,.22);
+      transition:left .22s ease, background .2s, transform .12s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:36px;
+      height:36px;
+    }
+    body.sidebar-hidden .sidebar{display:none}
+    body.sidebar-hidden .main{padding-left:20px}
+    body.sidebar-hidden #sidebar-handle{
+      left:8px;
+      background:#0b5ed7;
+      border-radius:8px;
+    }
+
+    @media (max-width:900px){
+      .sidebar{display:none}
+      #sidebar-handle{ left:8px; top:100px }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="website logo.png" alt="e-PERKASA Logo">
+      <div style="text-align: center;">
+        <h1 style="display: block; font-size: 18px; margin: 5px 0 0 0; color: white;">e-PERKASA</h1>
+        <small style="display: block; font-size: 13px; opacity: 0.9;">PPD Kota Tinggi</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="admin_dashboard.html" data-key="dashboard"><i class="fa fa-home"></i> Laman Utama</a>
+      <a href="analisisLaporanAdmin.html" data-key="analisis"><i class="fa fa-chart-pie"></i> Analisis & Laporan</a>
+      <a href="senaraiSekolah.html" data-key="senarai"><i class="fa fa-school"></i> Senarai Sekolah</a>
+      <a href="pengguna.html" data-key="pengguna"><i class="fa fa-users"></i> Pengguna</a>
+      <a href="maklumatUnitSppAdmin.html" data-key="info"><i class="fa fa-info-circle"></i> Maklumat Unit SPP</a>
+      <a href="faqAdmin.html" data-key="faq"><i class="fa fa-question-circle"></i> FAQ</a>
+
+    </nav>
+
+    <div class="footer">
+      <div style="font-weight:600">Unit SPP</div>
+      <div style="font-size:13px">PPD Kota Tinggi</div>
+      <div style="margin-top:8px;font-size:12px">Versi: 1.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 style="margin:0">Senarai Sekolah</h2>
+        <div style="color:var(--muted);font-size:14px">Senarai sekolah di bawah PPD Kota Tinggi</div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--muted)">Log masuk sebagai</div>
+          <div style="font-weight:700" id="admin-name-top">Pengguna</div>
+        </div>
+        <button id="btn-toggle-sidebar" class="glow-btn" title="Sembunyi/Tunjuk Menu" style="background:#0d6efd;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">☰</button>
+        <button onclick="exportCSV()" class="glow-btn" style="background:#198754;color:#fff;border:0;padding:10px;border-radius:8px;cursor:pointer"><i class="fa fa-file-csv"></i> Muat Turun Excel</button>
+        <button onclick="window.print()" class="glow-btn" style="background:var(--ppd-blue);color:#fff;border:0;padding:10px;border-radius:8px;cursor:pointer"><i class="fa fa-print"></i> Cetak / PDF</button>
+        <button id="btn-logout" class="glow-btn" style="background:var(--ppd-blue);color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Filters -->
+      <div class="filters">
+        <div style="flex:1;min-width:200px">
+          <div class="label">Cari Sekolah</div>
+          <input type="text" id="searchInput" placeholder="Cari nama sekolah..." onkeyup="filterSchools()">
+        </div>
+
+        <div>
+          <div class="label">Jenis Sekolah</div>
+          <select id="jenisSekolah" onchange="filterSchools()">
+            <option value="">Semua Jenis</option>
+            <option value="SMK">SMK</option>
+            <option value="SM">SM</option>
+            <option value="SSTMI">SSTMI</option>
+            <option value="KOLEJ">KOLEJ</option>
+          </select>
+        </div>
+        
+        <div style="align-self:end">
+          <button onclick="resetFilters()" class="glow-btn" style="background:#6c757d;color:#fff;padding:10px;border-radius:8px;border:0;cursor:pointer">Set Semula</button>
+        </div>
+      </div>
+
+      <!-- quick stats -->
+      <div style="display:flex;gap:12px;margin-top:6px;margin-bottom:12px;flex-wrap:wrap">
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">Jumlah Sekolah</div>
+          <div id="statTotal" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">SMK</div>
+          <div id="statSMK" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">SM</div>
+          <div id="statSM" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">Lain-lain</div>
+          <div id="statLain" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+      </div>
+
+      <!-- table -->
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:700;margin-bottom:8px">Senarai Sekolah PPD Kota Tinggi</div>
+        <table id="tblSekolah">
+          <thead>
+            <tr>
+              <th style="width:40px">Bil</th>
+              <th>No. Pusat</th>
+              <th>Nama Sekolah</th>
+              <th>Jenis Sekolah</th>
+              <th style="width:120px">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Sidebar handle -->
+<button id="sidebar-handle" title="Sembunyi/Tunjuk Menu">◀</button>
+
+<script>
+// Sample data from the provided image
+const sekolahData = [
+  {noPusat: 'JD001', namaSekolah: 'SMK TUN HABAB'},
+  {noPusat: 'JD005', namaSekolah: 'SMK LAKSAMANA'},
+  {noPusat: 'JD006', namaSekolah: 'SMK LAKSAMANA'},
+  {noPusat: 'JD009', namaSekolah: 'SMK TAN SRI JAAFAR ALBAR'},
+  {noPusat: 'JD013', namaSekolah: 'SMK BANDAR EASTER'},
+  {noPusat: 'JD017', namaSekolah: 'SMK AIR TAWAR'},
+  {noPusat: 'JD021', namaSekolah: 'SMK BANDAR MAS'},
+  {noPusat: 'JD025', namaSekolah: 'SMK ADELA'},
+  {noPusat: 'JD033', namaSekolah: 'SMK BANDAR KOTA TINGGI'},
+  {noPusat: 'JD037', namaSekolah: 'SMK SEMENCHU'},
+  {noPusat: 'JD041', namaSekolah: 'SMK LOKMAN HAKIM'},
+  {noPusat: 'JD045', namaSekolah: 'SMK LINGGIU'},
+  {noPusat: 'JD049', namaSekolah: 'SSTMI'},
+  {noPusat: 'JD053', namaSekolah: 'SMK AGAMA BANDAR PENAWAR'},
+  {noPusat: 'JD057', namaSekolah: 'SMK BANDAR PENAWAR'},
+  {noPusat: 'JD065', namaSekolah: 'SM SAINS KOTA TINGGI'},
+  {noPusat: 'JD069', namaSekolah: 'SMK SERI AMAN'},
+  {noPusat: 'JD073', namaSekolah: 'SMK TAMAN KOTA JAYA'},
+  {noPusat: 'JD077', namaSekolah: 'SMK TANJUNG PENGELIH'},
+  {noPusat: 'JD081', namaSekolah: 'SMK TAMAN SERI SAUJANA'},
+  {noPusat: 'JD086', namaSekolah: 'SM AGAMA KOTA TINGGI'},
+  {noPusat: 'JD090', namaSekolah: 'SMK PENGERANG UTAMA'},
+  {noPusat: 'JD801', namaSekolah: 'KOLEJ VOKASIONAL KOTA TINGGI'}
+];
+
+// Function to determine school type
+function getJenisSekolah(namaSekolah) {
+  if (namaSekolah.startsWith('SMK')) return 'SMK';
+  if (namaSekolah.startsWith('SM ')) return 'SM';
+  if (namaSekolah.startsWith('SSTMI')) return 'SSTMI';
+  if (namaSekolah.startsWith('KOLEJ')) return 'KOLEJ';
+  return 'Lain-lain';
+}
+
+// Add jenisSekolah property to each school
+sekolahData.forEach(sekolah => {
+  sekolah.jenisSekolah = getJenisSekolah(sekolah.namaSekolah);
+});
+
+// Render table and stats
+function renderSekolah(data) {
+  renderStats(data);
+  renderTable(data);
+}
+
+// Stats
+function renderStats(data) {
+  const total = data.length;
+  const smk = data.filter(d => d.jenisSekolah === 'SMK').length;
+  const sm = data.filter(d => d.jenisSekolah === 'SM').length;
+  const lain = data.filter(d => !['SMK', 'SM'].includes(d.jenisSekolah)).length;
+  
+  document.getElementById('statTotal').innerText = total;
+  document.getElementById('statSMK').innerText = smk;
+  document.getElementById('statSM').innerText = sm;
+  document.getElementById('statLain').innerText = lain;
+}
+
+// Table
+function renderTable(data) {
+  const tbody = document.querySelector('#tblSekolah tbody');
+  tbody.innerHTML = '';
+  data.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td>${row.noPusat}</td>
+      <td>${row.namaSekolah}</td>
+      <td>${row.jenisSekolah}</td>
+      <td>
+        <button onclick="viewSchool('${row.noPusat}')" class="glow-btn" style="background:#0d6efd;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">Lihat</button>
+        <button onclick="editSchool('${row.noPusat}')" class="glow-btn" style="background:#ffc107;color:#000;border:0;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px">Edit</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Improved filter function
+function filterSchools() {
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const jenis = document.getElementById('jenisSekolah').value;
+  
+  // Filter the school data based on search input and selected type
+  let filtered = sekolahData.filter(sekolah => {
+    const matchesSearch = sekolah.namaSekolah.toLowerCase().includes(searchTerm);
+    const matchesType = jenis === '' || sekolah.jenisSekolah === jenis;
+    return matchesSearch && matchesType;
+  });
+  
+  // Render the filtered data
+  renderSekolah(filtered);
+}
+
+// Reset filters function
+function resetFilters() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('jenisSekolah').value = '';
+  renderSekolah(sekolahData); // Reset to original data
+}
+
+// Export CSV function
+function exportCSV() {
+  const rows = document.querySelectorAll('#tblSekolah tbody tr');
+  if (rows.length === 0) {
+    alert('Tiada data untuk dieksport.');
+    return;
+  }
+  
+  const csv = [];
+  const headers = ['Bil', 'No. Pusat', 'Nama Sekolah', 'Jenis Sekolah'];
+  csv.push(headers.join(','));
+  
+  rows.forEach(r => {
+    const cols = r.querySelectorAll('td');
+    const arr = [];
+    cols.forEach((c, i) => {
+      if (i === 4) return; // Skip actions column
+      let txt = c.innerText.replace(/"/g, '""');
+      if (txt.indexOf(',') !== -1) txt = `"${txt}"`;
+      arr.push(txt);
+    });
+    csv.push(arr.join(','));
+  });
+  
+  const blob = new Blob([csv.join('\n')], {type: 'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.setAttribute('download', 'senarai_sekolah.csv');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// School actions
+function viewSchool(noPusat) {
+  const school = sekolahData.find(s => s.noPusat === noPusat);
+  if (school) {
+    alert(`Maklumat Sekolah:\nNo. Pusat: ${school.noPusat}\nNama: ${school.namaSekolah}\nJenis: ${school.jenisSekolah}`);
+  }
+}
+
+function editSchool(noPusat) {
+  const school = sekolahData.find(s => s.noPusat === noPusat);
+  if (school) {
+    const newName = prompt('Edit nama sekolah:', school.namaSekolah);
+    if (newName && newName !== school.namaSekolah) {
+      school.namaSekolah = newName;
+      school.jenisSekolah = getJenisSekolah(newName);
+      renderSekolah(sekolahData);
+      alert('Maklumat sekolah berjaya dikemaskini.');
+    }
+  }
+}
+
+// Admin authentication and sidebar functionality
+document.addEventListener('DOMContentLoaded', function(){
+  // Check admin authentication
+  try {
+    var role = localStorage.getItem('epk_role');
+    var name = localStorage.getItem('epk_username') || 'Pengguna';
+    if (role !== 'admin') {
+      window.location.href = 'login.html';
+      return;
+    }
+    var nameElement = document.getElementById('admin-name-top');
+    if (nameElement) nameElement.textContent = name;
+    
+    var logout = document.getElementById('btn-logout');
+    if (logout) {
+      logout.addEventListener('click', function(){
+        try {
+          localStorage.removeItem('epk_role');
+          localStorage.removeItem('epk_username');
+          localStorage.removeItem('epk_remember');
+        } catch(e) {}
+        window.location.href = 'login.html';
+      });
+    }
+  } catch(e) {}
+
+  // Sidebar nav: persist & apply active
+  (function initNavActive(){
+    var nav = document.querySelector('.nav');
+    if (!nav) return;
+    var links = Array.from(nav.querySelectorAll('a[data-key]'));
+    if (!links.length) return;
+
+    function applyActive(key){
+      links.forEach(function(l){
+        l.classList.toggle('active', l.getAttribute('data-key') === key);
+      });
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem('epk_active_menu'); } catch(e){}
+    if (saved) {
+      applyActive(saved);
+    } else {
+      applyActive('senarai');
+    }
+
+    links.forEach(function(a){
+      a.addEventListener('click', function(e){
+        var key = a.getAttribute('data-key') || '';
+        applyActive(key);
+        try { localStorage.setItem('epk_active_menu', key); } catch(e){}
+        if ((a.getAttribute('href')||'').trim() === '#') e.preventDefault();
+      });
+    });
+  })();
+
+  // Initialize sekolah data
+  renderSekolah(sekolahData);
+
+  // Sidebar toggle functionality
+  var sideBtn = document.getElementById('btn-toggle-sidebar');
+  function applySidebar(hidden){
+    if (hidden){ document.body.classList.add('sidebar-hidden'); }
+    else { document.body.classList.remove('sidebar-hidden'); }
+  }
+  
+  try {
+    var savedSide = localStorage.getItem('epk_admin_sidebar_hidden') === '1';
+    applySidebar(savedSide);
+  } catch(e) {}
+  
+  if (sideBtn){
+    sideBtn.addEventListener('click', function(){
+      var hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+      try { localStorage.setItem('epk_admin_sidebar_hidden', hidden ? '1' : '0'); } catch(e) {}
+      syncEdgeIcon();
+    });
+  }
+
+  // Edge handle sync
+  var edge = document.getElementById('sidebar-handle');
+  function syncEdgeIcon(){
+    if (!edge) return;
+    edge.textContent = document.body.classList.contains('sidebar-hidden') ? '▶' : '◀';
+  }
+  
+  if (edge){
+    edge.addEventListener('click', function(){
+      var hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+      try { localStorage.setItem('epk_admin_sidebar_hidden', hidden ? '1' : '0'); } catch(e) {}
+      syncEdgeIcon();
+    });
+    syncEdgeIcon();
+  }
+});
+</script>
+
+</body>
+</html>

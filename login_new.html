@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ms" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistem e-PERKASA PPD Kota Tinggi - Log Masuk" />
+  <meta name="theme-color" content="#0d6efd" />
+  <title>Log Masuk | e-PERKASA PPD Kota Tinggi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary-color: #0d6efd;
+      --primary-hover: #0b5ed7;
+      --danger-color: #dc3545;
+      --success-color: #198754;
+      --warning-color: #ffc107;
+      --dark-color: #212529;
+      --light-color: #f8f9fa;
+      --gray-color: #6c757d;
+      --border-radius: 12px;
+      --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f5f7fa url('peperiksaanbg.jpg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+    }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      overflow: hidden;
+      width: 100%;
+      max-width: 800px;
+      margin: 20px;
+      max-width: 95%;
+      min-height: 600px;
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .login-container.loading::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.7);
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(2px);
+    }
+
+    .login-container.loading::before {
+      content: '';
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--primary-color);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s ease-in-out infinite;
+      position: absolute;
+      z-index: 11;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    @keyframes spin {
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    .left-panel {
+      flex: 1;
+      padding: 40px 30px;
+      background: rgba(13, 110, 253, 0.9);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHBhdGggZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjAzKSIgZD0iTTAgMGgxMDB2MTAwSDB6Ii8+PC9zdmc+');
+      opacity: 0.2;
+      z-index: -1;
+    }
+
+    .left-panel img {
+      width: 120px;
+      margin-bottom: 20px;
+      z-index: 1;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+    }
+
+    .left-panel h2 {
+      font-size: 2em;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.3;
+      margin: 0 0 15px 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      position: relative;
+      padding-bottom: 15px;
+    }
+
+    .left-panel h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 3px;
+    }
+
+    .left-panel p {
+      font-size: 1.1em;
+      opacity: 0.9;
+      margin-bottom: 30px;
+      max-width: 90%;
+      line-height: 1.6;
+    }
+
+    .features-list {
+      text-align: left;
+      margin: 30px 0;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 0.95em;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      backdrop-filter: blur(5px);
+    }
+
+    .feature-item i {
+      margin-right: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.2em;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .right-panel {
+      flex: 1.2;
+      padding: 40px 30px;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .logo img {
+      width: 90px;
+      height: auto;
+      transition: transform 0.3s ease;
+    }
+
+    .logo:hover img {
+      transform: scale(1.05);
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--primary-color);
+      margin-bottom: 30px;
+      font-size: 2em;
+      font-weight: 700;
+      position: relative;
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 3px;
+      background: var(--primary-color);
+      border-radius: 3px;
+    }
+
+    .role-tabs {
+      display: flex;
+      margin-bottom: 25px;
+      border-radius: 50px;
+      overflow: hidden;
+      background: #f1f5f9;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+
+    .role-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 15px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+      background: none;
+      font-weight: 600;
+      color: #64748b;
+      font-size: 0.95em;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .role-tab:first-child {
+      border-top-left-radius: 50px;
+      border-bottom-left-radius: 50px;
+    }
+
+    .role-tab:last-child {
+      border-top-right-radius: 50px;
+      border-bottom-right-radius: 50px;
+    }
+
+    .role-tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--primary-color);
+      z-index: 0;
+      transform: translateY(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 50px;
+    }
+
+    .role-tab.active {
+      color: white;
+      position: relative;
+      z-index: 1;
+    }
+
+    .role-tab.active::before {
+      transform: translateY(0);
+    }
+
+    .role-tab span {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .role-tab i {
+      margin-right: 8px;
+      font-size: 1.1em;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #334155;
+      font-size: 0.95em;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      border: 1px solid #e2e8f0;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 14px 15px 14px 45px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    .input-group .input-icon {
+      position: absolute;
+      left: 15px;
+      color: #94a3b8;
+      font-size: 1.1em;
+      pointer-events: none;
+    }
+
+    .input-group .toggle-password {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 1.1em;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s ease;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+    }
+
+    .input-group .toggle-password:hover {
+      color: var(--primary-color);
+      background: rgba(13, 110, 253, 0.1);
+    }
+
+    .input-group .toggle-password:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0 25px;
+      flex-wrap: wrap;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0;
+    }
+
+    .remember-me input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    .remember-me label {
+      font-size: 0.9em;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .forgot-password {
+      text-align: right;
+    }
+
+    .forgot-password a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-size: 0.9em;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .forgot-password a:hover {
+      color: var(--primary-hover);
+      text-decoration: underline;
+    }
+
+    .forgot-password i {
+      margin-left: 5px;
+      font-size: 0.9em;
+    }
+
+    button[type="submit"] {
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(13, 110, 253, 0.2), 
+                  0 2px 4px -1px rgba(13, 110, 253, 0.1);
+    }
+
+    button[type="submit"]:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 15px -3px rgba(13, 110, 253, 0.2), 
+                  0 4px 6px -2px rgba(13, 110, 253, 0.1);
+    }
+
+    button[type="submit"]:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px -1px rgba(13, 110, 253, 0.2), 
+                  0 1px 2px 0 rgba(13, 110, 253, 0.1);
+    }
+
+    button[type="submit"]:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    button[type="submit"] .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      margin-right: 10px;
+    }
+
+    button[type="submit"].loading .spinner {
+      display: inline-block;
+    }
+
+    button[type="submit"].loading .btn-text {
+      opacity: 0.8;
+    }
+
+    .error-message {
+      color: var(--danger-color);
+      font-size: 0.85em;
+      margin-top: 5px;
+      display: none;
+      font-weight: 500;
+      padding-left: 5px;
+    }
+
+    .form-group.error .input-group {
+      border-color: var(--danger-color);
+    }
+
+    .form-group.error .error-message {
+      display: block;
+    }
+
+    .password-strength {
+      margin-top: 8px;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+    }
+
+    .password-strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease, background 0.3s ease;
+      border-radius: 2px;
+    }
+
+    .password-strength.weak .password-strength-fill {
+      width: 30%;
+      background: var(--danger-color);
+    }
+
+    .password-strength.medium .password-strength-fill {
+      width: 60%;
+      background: var(--warning-color);
+    }
+
+    .password-strength.strong .password-strength-fill {
+      width: 100%;
+      background: var(--success-color);
+    }
+
+    .password-strength-text {
+      font-size: 0.75em;
+      color: #64748b;
+      margin-top: 4px;
+      text-align: right;
+      height: 16px;
+    }
+
+    .login-footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 0.85em;
+      color: #64748b;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .login-footer a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .login-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      z-index: 1000;
+      transform: translateX(120%);
+      transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      max-width: 350px;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success-color);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--danger-color);
+    }
+
+    .toast.warning {
+      border-left: 4px solid var(--warning-color);
+    }
+
+    .toast-icon {
+      margin-right: 12px;
+      font-size: 1.5em;
+    }
+
+    .toast.success .toast-icon {
+      color: var(--success-color);
+    }
+
+    .toast.error .toast-icon {
+      color: var(--danger-color);
+    }
+
+    .toast.warning .toast-icon {
+      color: var(--warning-color);
+    }
+
+    .toast-content {
+      flex: 1;
+    }
+
+    .toast-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #1e293b;
+    }
+
+    .toast-message {
+      font-size: 0.9em;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .toast-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.2em;
+      cursor: pointer;
+      margin-left: 10px;
+      padding: 5px;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .toast-close:hover {
+      color: #64748b;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Responsive styles */
+    @media (max-width: 992px) {
+      .login-container {
+        max-width: 90%;
+      }
+      
+      .right-panel {
+        padding: 40px 30px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .login-container {
+        flex-direction: column;
+        width: 90%;
+        max-width: 500px;
+      }
+      
+      .left-panel, .right-panel {
+        padding: 30px 20px;
+      }
+      
+      .logo-img {
+        max-width: 150px;
+        margin-bottom: 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-container {
+        margin: 10px;
+        width: 95%;
+      }
+      
+      .left-panel {
+        padding: 25px 15px;
+      }
+      
+      .right-panel {
+        padding: 25px 15px;
+      }
+      
+      .right-panel {
+        padding: 30px 20px;
+      }
+
+      .form-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .forgot-password {
+        width: 100%;
+        text-align: left;
+      }
+
+      .role-tab {
+        padding: 10px 12px;
+        font-size: 0.9em;
+      }
+
+      .role-tab i {
+        margin-right: 5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container" id="loginContainer">
+    <!-- Left Panel -->
+    <div class="left-panel">
+      <img src="website logo.png" alt="Logo e-PERKASA" class="logo-img">
+      <h2>SISTEM e-PERKASA</h2>
+      <p>PPD Kota Tinggi</p>
+      
+      <div class="features-list">
+        <div class="feature-item">
+          <i class="fas fa-shield-alt"></i>
+          <span>Sistem Keselamatan Terkini</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-tachometer-alt"></i>
+          <span>Dashboard Interaktif</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-chart-line"></i>
+          <span>Analisis Terperinci</span>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-headset"></i>
+          <span>Sokongan 24/7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <div class="logo">
+        <img src="website logo.png" alt="Logo e-PERKASA">
+      </div>
+      <h1>Log Masuk</h1>
+      
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="adminBtn" role="tab" aria-selected="true" aria-controls="admin-tab">
+          <i class="fas fa-user-shield"></i>
+          <span>Pentadbir</span>
+        </button>
+        <button type="button" class="role-tab" id="schoolBtn" role="tab" aria-selected="false" aria-controls="school-tab">
+          <i class="fas fa-school"></i>
+          <span>Sekolah</span>
+        </button>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <input type="hidden" id="role" name="role" value="admin">
+        
+        <div class="form-group" id="usernameGroup">
+          <label for="username">Nama Pengguna</label>
+          <div class="input-group">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" id="username" name="username" placeholder="Email DELIMA / Username" required>
+          </div>
+          <div class="error-message" id="username-error"></div>
+        </div>
+
+        <div class="form-group" id="passwordGroup">
+          <div class="form-header">
+            <label for="password">Kata Laluan</label>
+            <div class="forgot-password">
+              <a href="#" id="forgotPassword">Lupa kata laluan? <i class="fas fa-question-circle"></i></a>
+            </div>
+          </div>
+          <div class="input-group">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" id="password" name="password" placeholder="Kata laluan anda" required>
+            <button type="button" class="toggle-password" id="togglePassword" aria-label="Tunjuk kata laluan">
+              <i class="far fa-eye"></i>
+            </button>
+          </div>
+          <div class="password-strength">
+            <div class="password-strength-fill"></div>
+          </div>
+          <div class="password-strength-text" id="password-strength-text"></div>
+          <div class="error-message" id="password-error"></div>
+        </div>
+
+        <div class="form-footer">
+          <div class="remember-me">
+            <input type="checkbox" id="rememberMe" name="rememberMe">
+            <label for="rememberMe">Ingat saya</label>
+          </div>
+          <div class="forgot-password">
+            <a href="#" id="needHelp">Bantuan? <i class="fas fa-info-circle"></i></a>
+          </div>
+        </div>
+
+        <button type="submit" id="loginBtn">
+          <span class="spinner"></span>
+          <span class="btn-text">Log Masuk</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <p>© 2023 e-PERKASA PPD Kota Tinggi. Hak Cipta Terpelihara.</p>
+        <p>Versi 1.0.0 | <a href="#" id="privacyPolicy">Dasar Privasi</a> | <a href="#" id="termsOfService">Terma Perkhidmatan</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">
+      <i class="fas fa-check-circle"></i>
+    </div>
+    <div class="toast-content">
+      <div class="toast-title" id="toast-title">Berjaya</div>
+      <div class="toast-message" id="toast-message">Operasi telah berjaya diselesaikan.</div>
+    </div>
+    <button class="toast-close" id="toast-close">&times;</button>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // DOM Elements
+      const loginForm = document.getElementById('loginForm');
+      const usernameInput = document.getElementById('username');
+      const passwordInput = document.getElementById('password');
+      const togglePassword = document.getElementById('togglePassword');
+      const roleInput = document.getElementById('role');
+      const adminBtn = document.getElementById('adminBtn');
+      const schoolBtn = document.getElementById('schoolBtn');
+      const loginBtn = document.getElementById('loginBtn');
+      const rememberMe = document.getElementById('rememberMe');
+      const toast = document.getElementById('toast');
+      const toastTitle = document.getElementById('toast-title');
+      const toastMessage = document.getElementById('toast-message');
+      const toastClose = document.getElementById('toast-close');
+      const passwordStrength = document.querySelector('.password-strength');
+      const passwordStrengthText = document.getElementById('password-strength-text');
+      const loginContainer = document.getElementById('loginContainer');
+      
+      let passwordVisible = false;
+      let csrfToken = '';
+
+      // Initialize the page
+      init();
+
+      // Event Listeners
+      togglePassword.addEventListener('click', togglePasswordVisibility);
+      adminBtn.addEventListener('click', () => setActiveRole('admin'));
+      schoolBtn.addEventListener('click', () => setActiveRole('sekolah'));
+      loginForm.addEventListener('submit', handleLogin);
+      toastClose.addEventListener('click', hideToast);
+      document.getElementById('forgotPassword').addEventListener('click', handleForgotPassword);
+      document.getElementById('needHelp').addEventListener('click', showHelp);
+      document.getElementById('privacyPolicy').addEventListener('click', showPrivacyPolicy);
+      document.getElementById('termsOfService').addEventListener('click', showTermsOfService);
+      
+      // Password strength indicator
+      passwordInput.addEventListener('input', updatePasswordStrength);
+
+      // Check for saved credentials
+      checkSavedCredentials();
+
+      // Initialize functions
+      function init() {
+        // Set default role
+        setActiveRole('admin');
+        
+        // Check for URL parameters (for password reset, etc.)
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status');
+        const message = urlParams.get('message');
+        
+        if (status && message) {
+          showToast(decodeURIComponent(message), status);
+          // Clean up URL
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        
+        // Generate CSRF token
+        fetchCsrfToken();
+      }
+
+      function setActiveRole(role) {
+        roleInput.value = role;
+        
+        if (role === 'admin') {
+          adminBtn.classList.add('active');
+          schoolBtn.classList.remove('active');
+          usernameInput.placeholder = 'Email DELIMA / Username';
+          usernameInput.setAttribute('aria-label', 'Email DELIMA atau Nama Pengguna');
+        } else {
+          schoolBtn.classList.add('active');
+          adminBtn.classList.remove('active');
+          usernameInput.placeholder = 'Kod Sekolah (cth: JBA005)';
+          usernameInput.setAttribute('aria-label', 'Kod Sekolah');
+        }
+        
+        // Update ARIA attributes for accessibility
+        adminBtn.setAttribute('aria-selected', role === 'admin' ? 'true' : 'false');
+        schoolBtn.setAttribute('aria-selected', role === 'sekolah' ? 'true' : 'false');
+        
+        // Clear any existing error messages
+        clearErrors();
+        
+        // Focus on username field when switching roles
+        usernameInput.focus();
+      }
+
+      function togglePasswordVisibility() {
+        passwordVisible = !passwordVisible;
+        passwordInput.type = passwordVisible ? 'text' : 'password';
+        togglePassword.innerHTML = passwordVisible ? '<i class="far fa-eye-slash"></i>' : '<i class="far fa-eye"></i>';
+        togglePassword.setAttribute('aria-label', passwordVisible ? 'Sembunyi kata laluan' : 'Tunjuk kata laluan');
+      }
+
+      function updatePasswordStrength() {
+        const password = passwordInput.value;
+        let strength = 0;
+        let message = '';
+        
+        // Reset classes
+        passwordStrength.className = 'password-strength';
+        
+        if (password.length === 0) {
+          passwordStrengthText.textContent = '';
+          return;
+        }
+        
+        // Check password strength
+        if (password.length < 4) {
+          strength = 0;
+          message = 'Terlalu lemah';
+        } else if (password.length < 8) {
+          strength = 1;
+          message = 'Lemah';
+        } else if (password.length < 12) {
+          strength = 2;
+          message = 'Sederhana';
+        } else {
+          // Check for complexity
+          const hasUpperCase = /[A-Z]/.test(password);
+          const hasLowerCase = /[a-z]/.test(password);
+          const hasNumbers = /\d/.test(password);
+          const hasSpecial = /[^A-Za-z0-9]/.test(password);
+          
+          const complexity = [hasUpperCase, hasLowerCase, hasNumbers, hasSpecial].filter(Boolean).length;
+          
+          if (complexity >= 3) {
+            strength = 4; // Strong
+            message = 'Sangat Kuat';
+          } else {
+            strength = 3; // Medium
+            message = 'Kuat';
+          }
+        }
+        
+        // Update UI
+        const strengthClasses = ['weak', 'weak', 'medium', 'strong', 'strong'];
+        passwordStrength.classList.add(strengthClasses[strength]);
+        passwordStrengthText.textContent = message;
+        
+        // Update strength meter
+        const strengthMeter = passwordStrength.querySelector('.password-strength-fill');
+        if (strengthMeter) {
+          const width = [30, 50, 70, 90, 100][strength];
+          strengthMeter.style.width = `${width}%`;
+        }
+      }
+
+      async function handleLogin(e) {
+        e.preventDefault();
+        
+        // Get form values
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+        const role = roleInput.value;
+        const remember = rememberMe.checked;
+        
+        // Validate inputs
+        if (!validateForm()) {
+          return;
+        }
+        
+        // Show loading state
+        setLoading(true);
+        
+        try {
+          // Make login request
+          const response = await fetch('login.php', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+              username,
+              password,
+              role,
+              remember,
+              csrf_token: csrfToken
+            })
+          });
+          
+          const data = await response.json();
+          
+          // Handle response
+          if (response.ok && data.success) {
+            // Save credentials if "Remember me" is checked
+            if (remember) {
+              saveCredentials(username, password, role);
+            } else {
+              clearSavedCredentials();
+            }
+            
+            // Show success message
+            showToast('Log masuk berjaya!', 'success');
+            
+            // Redirect after a short delay
+            setTimeout(() => {
+              window.location.href = data.redirect || (role === 'admin' ? 'admin/dashboard.php' : 'sekolah/dashboard.php');
+            }, 1000);
+            
+          } else {
+            // Show error message
+            const errorMessage = data.message || 'Log masuk gagal. Sila cuba lagi.';
+            showToast(errorMessage, 'error');
+            
+            // Highlight the problematic field
+            if (data.field === 'username') {
+              showError(usernameInput, errorMessage);
+            } else if (data.field === 'password') {
+              showError(passwordInput, errorMessage);
+            }
+            
+            // Regenerate CSRF token for security
+            fetchCsrfToken();
+          }
+          
+        } catch (error) {
+          console.error('Login error:', error);
+          showToast('Ralat sistem. Sila cuba sebentar lagi.', 'error');
+        } finally {
+          // Hide loading state
+          setLoading(false);
+        }
+      }
+
+      function validateForm() {
+        let isValid = true;
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+        
+        // Clear previous errors
+        clearErrors();
+        
+        // Validate username
+        if (!username) {
+          showError(usernameInput, 'Sila masukkan nama pengguna');
+          isValid = false;
+        }
+        
+        // Validate password
+        if (!password) {
+          showError(passwordInput, 'Sila masukkan kata laluan');
+          isValid = false;
+        } else if (password.length < 6) {
+          showError(passwordInput, 'Kata laluan mesti sekurang-kurangnya 6 aksara');
+          isValid = false;
+        }
+        
+        return isValid;
+      }
+
+      function showError(input, message) {
+        const formGroup = input.closest('.form-group');
+        const errorElement = formGroup.querySelector('.error-message');
+        
+        if (errorElement) {
+          errorElement.textContent = message;
+          errorElement.style.display = 'block';
+          formGroup.classList.add('error');
+        }
+        
+        // Focus on the problematic field
+        input.focus();
+      }
+
+      function clearErrors() {
+        document.querySelectorAll('.form-group').forEach(group => {
+          group.classList.remove('error');
+          const errorElement = group.querySelector('.error-message');
+          if (errorElement) {
+            errorElement.textContent = '';
+            errorElement.style.display = 'none';
+          }
+        });
+      }
+
+      function setLoading(isLoading) {
+        if (isLoading) {
+          loginBtn.disabled = true;
+          loginBtn.classList.add('loading');
+          loginContainer.classList.add('loading');
+        } else {
+          loginBtn.disabled = false;
+          loginBtn.classList.remove('loading');
+          loginContainer.classList.remove('loading');
+        }
+      }
+
+      function showToast(message, type = 'success') {
+        // Update toast content
+        toastTitle.textContent = type === 'success' ? 'Berjaya' : type === 'error' ? 'Ralat' : 'Perhatian';
+        toastMessage.textContent = message;
+        
+        // Update toast style based on type
+        toast.className = 'toast';
+        toast.classList.add(type);
+        
+        // Show toast with animation
+        setTimeout(() => {
+          toast.classList.add('show');
+        }, 10);
+        
+        // Auto-hide after 5 seconds
+        const toastTimeout = setTimeout(() => {
+          hideToast();
+        }, 5000);
+        
+        // Clear timeout if user hovers over toast
+        toast.addEventListener('mouseenter', () => {
+          clearTimeout(toastTimeout);
+        });
+        
+        // Reset timeout when mouse leaves
+        toast.addEventListener('mouseleave', () => {
+          setTimeout(() => {
+            hideToast();
+          }, 3000);
+        });
+      }
+
+      function hideToast() {
+        toast.classList.remove('show');
+      }
+
+      function saveCredentials(username, password, role) {
+        try {
+          const credentials = { username, password, role };
+          localStorage.setItem('epk_credentials', JSON.stringify(credentials));
+        } catch (e) {
+          console.error('Error saving credentials:', e);
+        }
+      }
+
+      function clearSavedCredentials() {
+        try {
+          localStorage.removeItem('epk_credentials');
+        } catch (e) {
+          console.error('Error clearing credentials:', e);
+        }
+      }
+
+      function checkSavedCredentials() {
+        try {
+          const saved = localStorage.getItem('epk_credentials');
+          if (saved) {
+            const credentials = JSON.parse(saved);
+            if (credentials.username && credentials.password && credentials.role) {
+              // Set the role first
+              setActiveRole(credentials.role);
+              
+              // Then set the values
+              usernameInput.value = credentials.username;
+              passwordInput.value = credentials.password;
+              rememberMe.checked = true;
+              
+              // Focus on the password field for quick login
+              passwordInput.focus();
+            }
+          }
+        } catch (e) {
+          console.error('Error loading saved credentials:', e);
+          clearSavedCredentials();
+        }
+      }
+
+      async function fetchCsrfToken() {
+        try {
+          const response = await fetch('get_csrf_token.php');
+          const data = await response.json();
+          if (data.csrf_token) {
+            csrfToken = data.csrf_token;
+            // You can also store it in a hidden field if needed
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = csrfToken;
+            loginForm.appendChild(csrfInput);
+          }
+        } catch (error) {
+          console.error('Error fetching CSRF token:', error);
+        }
+      }
+
+      function handleForgotPassword(e) {
+        e.preventDefault();
+        const role = roleInput.value;
+        const username = usernameInput.value.trim();
+        
+        // Check if username/email is provided
+        if (!username) {
+          showToast('Sila masukkan nama pengguna atau emel anda', 'warning');
+          usernameInput.focus();
+          return;
+        }
+        
+        // Show loading state
+        setLoading(true);
+        
+        // In a real app, this would make an API call to send a password reset link
+        setTimeout(() => {
+          setLoading(false);
+          showToast('Arahan untuk menetapkan semula kata laluan telah dihantar ke emel anda.', 'success');
+        }, 1500);
+      }
+
+      function showHelp() {
+        showToast('Sila hubungi pentadbir sistem untuk bantuan log masuk.', 'info');
+      }
+
+      function showPrivacyPolicy() {
+        // In a real app, this would open a modal or navigate to the privacy policy page
+        showToast('Membuka Dasar Privasi...', 'info');
+        // window.open('privacy-policy.html', '_blank');
+      }
+
+      function showTermsOfService() {
+        // In a real app, this would open a modal or navigate to the terms of service page
+        showToast('Membuka Terma Perkhidmatan...', 'info');
+        // window.open('terms-of-service.html', '_blank');
+      }
+    });
+  </script>
+</body>
+</html>

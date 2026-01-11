@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistem e-PERKASA PPD Kota Tinggi - Log Masuk" />
+  <meta name="theme-color" content="#0d6efd" />
+  <link rel="icon" href="website logo.png" type="image/png">
+  <title>Log Masuk | e-PERKASA PPD Kota Tinggi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary-color: #0d6efd;
+      --primary-hover: #0b5ed7;
+      --border-radius: 12px;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0bdce0 0%, #764ba2 25%, #881995 50%, #dc170c 75%, #c3e210 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .emoji-float {
+      position: fixed;
+      font-size: 2.5em;
+      opacity: 0.7;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatEmoji 20s infinite ease-in-out;
+      filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.2));
+    }
+
+    @keyframes floatEmoji {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+      25% { transform: translateY(-30px) rotate(10deg); opacity: 0.9; }
+      50% { transform: translateY(-60px) rotate(-10deg); opacity: 0.5; }
+      75% { transform: translateY(-30px) rotate(5deg); opacity: 0.8; }
+    }
+
+    .emoji-float:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+    .emoji-float:nth-child(2) { top: 20%; left: 80%; animation-delay: 2s; }
+    .emoji-float:nth-child(3) { top: 60%; left: 15%; animation-delay: 4s; }
+    .emoji-float:nth-child(4) { top: 70%; left: 85%; animation-delay: 6s; }
+    .emoji-float:nth-child(5) { top: 40%; left: 5%; animation-delay: 8s; }
+    .emoji-float:nth-child(6) { top: 80%; left: 50%; animation-delay: 10s; }
+    .emoji-float:nth-child(7) { top: 15%; left: 50%; animation-delay: 3s; }
+    .emoji-float:nth-child(8) { top: 50%; left: 90%; animation-delay: 7s; }
+    .emoji-float:nth-child(9) { top: 30%; left: 30%; animation-delay: 5s; }
+    .emoji-float:nth-child(10) { top: 85%; left: 25%; animation-delay: 9s; }
+    .emoji-float:nth-child(11) { top: 25%; left: 60%; animation-delay: 1s; }
+    .emoji-float:nth-child(12) { top: 55%; left: 70%; animation-delay: 11s; }
+
+    .sparkle {
+      position: fixed;
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(255,255,255,0.8);
+      opacity: 0;
+      z-index: 0;
+      animation: sparkleAnimation 3s infinite;
+    }
+
+    @keyframes sparkleAnimation {
+      0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.5) rotate(180deg); }
+    }
+
+    .sparkle:nth-child(odd) { animation-delay: 0.5s; }
+
+    .bubble {
+      position: fixed;
+      bottom: -100px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      opacity: 0.6;
+      z-index: 0;
+      animation: rise 15s infinite ease-in;
+    }
+
+    @keyframes rise {
+      0% { bottom: -100px; opacity: 0.6; }
+      50% { opacity: 0.8; }
+      100% { bottom: 110vh; opacity: 0; }
+    }
+
+    .bubble:nth-child(1) { width: 40px; height: 40px; left: 10%; animation-delay: 0s; }
+    .bubble:nth-child(2) { width: 60px; height: 60px; left: 20%; animation-delay: 2s; }
+    .bubble:nth-child(3) { width: 30px; height: 30px; left: 35%; animation-delay: 4s; }
+    .bubble:nth-child(4) { width: 50px; height: 50px; left: 50%; animation-delay: 0s; }
+    .bubble:nth-child(5) { width: 45px; height: 45px; left: 65%; animation-delay: 3s; }
+    .bubble:nth-child(6) { width: 35px; height: 35px; left: 80%; animation-delay: 5s; }
+
+    .login-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      display: flex;
+      border-radius: var(--border-radius);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      width: 100%;
+      max-width: 1000px;
+      min-height: 600px;
+      position: relative;
+      z-index: 1;
+      animation: containerFloat 6s ease-in-out infinite;
+    }
+
+    @keyframes containerFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .left-panel {
+      flex: 1;
+      padding: 50px 40px;
+      background: linear-gradient(135deg, rgba(7, 229, 229, 0.95) 0%, rgba(12, 237, 154, 0.95) 100%);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 10%, transparent 40%);
+      animation: rotate 20s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .logo-wrapper {
+      width: 120px;
+      height: 120px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      z-index: 1;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      animation: logoFloat 3s ease-in-out infinite;
+      font-size: 4em;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .left-panel h2 {
+      font-size: 1.8em;
+      font-weight: 700;
+      margin-bottom: 15px;
+      z-index: 1;
+      position: relative;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+      animation: glowTitle 2.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowTitle {
+      0% { text-shadow: 0 0 10px rgba(255, 255, 255, 0.8); }
+      100% { text-shadow: 0 0 30px rgba(255, 255, 255, 1); }
+    }
+
+    .left-panel p {
+      z-index: 1;
+      position: relative;
+      font-size: 1.1em;
+    }
+
+    .right-panel {
+      flex: 1.2;
+      padding: 50px 60px;
+      background: rgba(255, 255, 255, 0.98);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .right-panel h2 {
+      text-align: center;
+      color: var(--primary-color);
+      margin-bottom: 30px;
+      font-size: 2em;
+      font-weight: 700;
+      position: relative;
+    }
+
+    .right-panel h2::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-color), #764ba2);
+      border-radius: 3px;
+    }
+
+    .role-tabs {
+      display: flex;
+      margin-bottom: 25px;
+      border-radius: 50px;
+      overflow: hidden;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+
+    .role-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      background: none;
+      font-weight: 600;
+      color: #64748b;
+      font-size: 0.95em;
+      position: relative;
+    }
+
+    .role-tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, var(--primary-color), #764ba2);
+      z-index: 0;
+      transform: translateY(100%);
+      transition: transform 0.3s;
+      border-radius: 50px;
+    }
+
+    .role-tab.active {
+      color: white;
+      z-index: 1;
+    }
+
+    .role-tab.active::before {
+      transform: translateY(0);
+    }
+
+    .role-tab span {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .role-tab i {
+      margin-right: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #334155;
+      font-size: 0.95em;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      border: 1px solid #e2e8f0;
+    }
+
+    .input-group:focus-within {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 14px 15px 14px 45px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      background: white;
+      width: 100%;
+    }
+
+    .input-group input:focus {
+      outline: none;
+    }
+
+    .input-group .input-icon {
+      position: absolute;
+      left: 15px;
+      color: #94a3b8;
+      font-size: 1.1em;
+      pointer-events: none;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      font-size: 1.1em;
+      padding: 5px;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      z-index: 2;
+    }
+
+    .password-toggle:hover {
+      color: var(--primary-color);
+      background: rgba(13, 110, 253, 0.1);
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0 25px;
+      flex-wrap: wrap;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+    }
+
+    .remember-me input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    .remember-me label {
+      font-size: 0.9em;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .forgot-password a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-size: 0.9em;
+      font-weight: 500;
+    }
+
+    .forgot-password a:hover {
+      text-decoration: underline;
+    }
+
+    button[type="submit"] {
+      background: linear-gradient(135deg, var(--primary-color), #764ba2);
+      color: white;
+      border: none;
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+    }
+
+    button[type="submit"]::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    button[type="submit"]:hover::before {
+      left: 100%;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px rgba(13, 110, 253, 0.3);
+    }
+
+    button[type="submit"]:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 0.85em;
+      color: #64748b;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 768px) {
+      .login-container {
+        flex-direction: column;
+        max-width: 500px;
+      }
+      .left-panel, .right-panel {
+        padding: 40px 30px;
+      }
+      .emoji-float {
+        font-size: 2em;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .left-panel, .right-panel {
+        padding: 30px 20px;
+      }
+      .form-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      .emoji-float {
+        font-size: 1.5em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="emoji-float">📚</div>
+  <div class="emoji-float">✏️</div>
+  <div class="emoji-float">📝</div>
+  <div class="emoji-float">✨</div>
+  <div class="emoji-float">🎓</div>
+  <div class="emoji-float">🌟</div>
+  <div class="emoji-float">💡</div>
+  <div class="emoji-float">🎯</div>
+  <div class="emoji-float">📖</div>
+  <div class="emoji-float">🏆</div>
+  <div class="emoji-float">⭐</div>
+  <div class="emoji-float">🎉</div>
+
+  <div class="sparkle" style="top: 15%; left: 20%;"></div>
+  <div class="sparkle" style="top: 25%; left: 75%;"></div>
+  <div class="sparkle" style="top: 45%; left: 10%;"></div>
+  <div class="sparkle" style="top: 65%; left: 85%;"></div>
+  <div class="sparkle" style="top: 75%; left: 40%;"></div>
+  <div class="sparkle" style="top: 35%; left: 90%;"></div>
+
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+  <div class="bubble"></div>
+
+  <div class="login-container">
+    <div class="left-panel">
+      <div class="logo-wrapper">🎓</div>
+      <h2>e-PERKASA</h2>
+      <p>Sistem Pengurusan Peperiksaan Kota Tinggi</p>
+    </div>
+
+    <div class="right-panel">
+      <h2>Log Masuk Sistem</h2>
+
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="role-admin">
+          <span><i class="fas fa-user-tie"></i> STAFF PPD</span>
+        </button>
+        <button type="button" class="role-tab" id="role-sekolah">
+          <span><i class="fas fa-school"></i> SEKOLAH</span>
+        </button>
+      </div>
+
+      <form action="#" method="post" id="login-form">
+        <input type="hidden" name="role" id="role-input" value="admin">
+
+        <div class="form-group">
+          <label for="username-input">ID Pengguna</label>
+          <div class="input-group">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" name="username" id="username-input" placeholder="Masukkan ID Pengguna" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password-input">Kata Laluan</label>
+          <div class="input-group">
+            <i class="fas fa-lock input-icon"></i>
+            <input type="password" name="password" id="password-input" placeholder="Masukkan Kata Laluan" required>
+            <button type="button" class="password-toggle" id="toggle-password">
+              <i class="far fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <div class="remember-me">
+            <input type="checkbox" name="remember" id="remember">
+            <label for="remember">Ingat Saya</label>
+          </div>
+          <div class="forgot-password">
+            <a href="lupa_kata_laluan.html">Lupa Kata Laluan?</a>
+          </div>
+        </div>
+        <button type="submit">
+          <i class="fas fa-sign-in-alt"></i> Log Masuk
+        </button>
+        <div class="back-to-home" style="margin-top: 20px; text-align: center;">
+          <a href="index.html" style="display: inline-flex; align-items: center; color: var(--primary-color); text-decoration: none; font-weight: 500; transition: all 0.3s ease; padding: 10px 20px; border: 2px solid var(--primary-color); border-radius: var(--border-radius);">
+            <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>
+            Kembali ke Laman Utama
+          </a>
+        </div>
+      </form>
+
+      <div class="footer">
+        © 2025 Sektor Peperiksaan & Pentaksiran (SPP) • PPD Kota Tinggi <br>
+        Dibangunkan oleh: Ahmad Danial Bin Isham (PELAJAR PRAKTIKAL PPD KOTA TINGGI )• e-PERKASA v1.0
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function() {
+  var adminBtn = document.getElementById('role-admin');
+  var schoolBtn = document.getElementById('role-sekolah');
+  var roleInput = document.getElementById('role-input');
+  var loginForm = document.getElementById('login-form');
+  var usernameInput = document.getElementById('username-input');
+  var passwordInput = document.getElementById('password-input');
+  var togglePassword = document.getElementById('toggle-password');
+  var passwordVisible = false;
+
+  togglePassword.addEventListener('click', function() {
+    passwordVisible = !passwordVisible;
+    passwordInput.type = passwordVisible ? 'text' : 'password';
+    var icon = togglePassword.querySelector('i');
+    icon.className = passwordVisible ? 'far fa-eye-slash' : 'far fa-eye';
+  });
+
+  function setActive(role) {
+    if (role === 'admin') {
+      adminBtn.classList.add('active');
+      schoolBtn.classList.remove('active');
+      roleInput.value = 'admin';
+      usernameInput.placeholder = 'Email DELIMA / Username 👤';
+    } else {
+      schoolBtn.classList.add('active');
+      adminBtn.classList.remove('active');
+      roleInput.value = 'sekolah';
+      usernameInput.placeholder = 'Kod Sekolah (cth: JBA005) 🏷️';
+    }
+  }
+
+  adminBtn.addEventListener('click', function() { setActive('admin'); });
+  schoolBtn.addEventListener('click', function() { setActive('sekolah'); });
+
+  loginForm.addEventListener('submit', function(ev) {
+    ev.preventDefault();
+    
+    var role = roleInput.value;
+    var username = usernameInput.value.trim();
+    var password = passwordInput.value.trim();
+
+    if (!username || !password) {
+      alert('Sila isi semua ruangan yang diperlukan.');
+      return;
+    }
+
+    var submitBtn = loginForm.querySelector('button[type="submit"]');
+    var originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang log masuk...';
+    submitBtn.disabled = true;
+
+    fetch('login.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username, password: password, role: role })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        try {
+          localStorage.setItem('epk_role', data.user.role);
+          localStorage.setItem('epk_username', data.user.full_name || data.user.username);
+          
+          if (data.user.role === 'sekolah' || data.user.role === 'school') {
+            localStorage.setItem('epk_schoolCode', data.user.school_code || username);
+            localStorage.setItem('epk_schoolName', data.user.school_name || '');
+          }
+          
+          var history = JSON.parse(localStorage.getItem('epk_login_history') || '[]');
+          var now = new Date();
+          var loginRecord = {
+            id: Date.now(),
+            username: data.user.username,
+            role: data.user.role,
+            fullName: data.user.full_name,
+            schoolCode: data.user.school_code || '',
+            schoolName: data.user.school_name || '',
+            loginDate: now.toISOString(),
+            loginDateFormatted: formatDateTime(now),
+            ipAddress: '127.0.0.1',
+            status: 'Aktif'
+          };
+          history.unshift(loginRecord);
+          if (history.length > 1000) history = history.slice(0, 1000);
+          localStorage.setItem('epk_login_history', JSON.stringify(history));
+        } catch(e) {
+          console.error('Error saving to localStorage:', e);
+        }
+
+        alert('Login berjaya! Beralih ke dashboard...');
+        setTimeout(function() {
+          window.location.href = data.redirect;
+        }, 500);
+      } else {
+        alert(data.message || 'Login gagal. Sila cuba lagi.');
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+      }
+    })
+    .catch(error => {
+      console.error('Login error:', error);
+      alert('Ralat sistem. Sila cuba lagi.');
+      submitBtn.innerHTML = originalText;
+      submitBtn.disabled = false;
+    });
+  });
+
+  function formatDateTime(date) {
+    var d = new Date(date);
+    var day = String(d.getDate()).padStart(2, '0');
+    var month = String(d.getMonth() + 1).padStart(2, '0');
+    var year = d.getFullYear();
+    var hours = String(d.getHours()).padStart(2, '0');
+    var minutes = String(d.getMinutes()).padStart(2, '0');
+    return day + '-' + month + '-' + year + ' ' + hours + ':' + minutes;
+  }
+})();
+  </script>
+</body>
+</html>

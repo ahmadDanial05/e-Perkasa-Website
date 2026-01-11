@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pengguna | e-PERKASA PPD Kota Tinggi</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root{
+      --ppd-blue: #0d6efd;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --muted: #6c757d;
+      --radius: 10px;
+      --sidebar-w: 220px;
+    }
+    *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{margin:0;background:var(--bg);color:#222}
+    .app{display:flex;min-height:100vh}
+
+    /* SIDEBAR - Standardized style */
+    .sidebar{
+      width:var(--sidebar-w);
+      background: linear-gradient(180deg,#0b63e6 0%, #0b5ed7 45%, #0a4fc0 100%);
+      color:#fff;
+      padding:22px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      box-shadow: inset -6px 0 10px rgba(2,6,23,0.06);
+      position:fixed;
+      top:0;
+      left:0;
+      height:100vh;
+      overflow-y:auto;
+      z-index:1000;
+      transition:transform .3s ease;
+    }
+    body.sidebar-hidden .sidebar{
+      transform:translateX(-100%);
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px;
+    }
+    .logo img{
+      width: 120px;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      padding: 5px;
+      object-fit: contain;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      background: white;
+      border-radius: 8px;
+    }
+    .logo h1{font-size:16px;margin:0;line-height:1;color:#eaf6ff;display:none}
+    .logo div{display:none}
+    .logo div small{display:block;color:rgba(255,255,255,0.9);font-size:12px}
+    
+    .nav{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    .nav a{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:14px 12px;
+      border-radius:12px;
+      color:rgba(234,246,255,0.98);
+      text-decoration:none;
+      margin-bottom:4px;
+      transition:transform .12s ease, box-shadow .18s ease, background .18s ease;
+      font-weight:600;
+      font-size:16px;
+    }
+    .nav a i{
+      width:36px;
+      height:36px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+      color:rgba(255,255,255,0.95);
+      border-radius:8px;
+      background:transparent;
+      transition:background .12s ease, color .12s ease;
+    }
+
+    .nav a:hover{
+      transform:translateX(6px);
+      background: rgba(255,255,255,0.03);
+      box-shadow:0 8px 20px rgba(2,6,23,0.06);
+    }
+
+    .nav a.active{
+      background: linear-gradient(135deg,#33c281,#17a05f);
+      color:#ffffff;
+      box-shadow: 0 12px 30px rgba(17,92,59,0.18);
+      transform:translateX(6px);
+    }
+    .nav a.active i{
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(32,201,151,0.10);
+    }
+
+    .sidebar .footer{font-size:13px;color:rgba(255,255,255,0.85)}
+
+    /* MAIN */
+    .main{
+      flex:1;
+      padding:24px;
+      margin-left:var(--sidebar-w);
+      transition:margin-left .3s ease;
+      min-height:100vh;
+      background:var(--bg);
+    }
+    body.sidebar-hidden .main{
+      margin-left:0;
+    }
+
+    /* Topbar sticky */
+    .topbar{
+      background:var(--bg);
+      padding:20px 0;
+      margin-bottom:24px;
+      position:sticky;
+      top:0;
+      z-index:100;
+      border-bottom:1px solid rgba(0,0,0,0.05);
+      backdrop-filter:blur(10px);
+    }
+
+    /* Sidebar handle */
+    #sidebar-handle{
+      position:fixed;
+      top:50%;
+      left:var(--sidebar-w);
+      transform:translateY(-50%) translateX(-50%);
+      z-index:1100;
+      background:#0d6efd;
+      color:#fff;
+      border:0;
+      border-radius:0 8px 8px 0;
+      padding:12px 6px;
+      cursor:pointer;
+      box-shadow:2px 0 8px rgba(0,0,0,0.15);
+      transition:left .3s ease, background .2s, transform .3s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:24px;
+      height:48px;
+      font-size:14px;
+    }
+    #sidebar-handle:hover{
+      background:#0b5ed7;
+      box-shadow:3px 0 12px rgba(0,0,0,0.2);
+    }
+    body.sidebar-hidden #sidebar-handle{
+      left:0;
+      border-radius:0 8px 8px 0;
+      transform:translateY(-50%) translateX(0);
+    }
+    body.sidebar-hidden #sidebar-handle:hover{
+      background:#0a58ca;
+    }
+
+    /* Card styling */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+      border:1px solid rgba(0,0,0,0.05);
+      margin-bottom:20px;
+    }
+
+    /* Filters styling */
+    .filters{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:16px;
+      margin-bottom:16px;
+    }
+    .filters > div{
+      display:flex;
+      flex-direction:column;
+    }
+    .filters select, .filters input{
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      background:#fff;
+      font-size:14px;
+      transition:border-color .2s ease, box-shadow .2s ease;
+    }
+    .filters select:focus, .filters input:focus{
+      outline:none;
+      border-color:#0d6efd;
+      box-shadow:0 0 0 3px rgba(13,110,253,0.1);
+    }
+    .label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+      font-weight:500;
+    }
+
+    /* Stats cards */
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:16px;
+      margin-bottom:20px;
+    }
+    .stat{
+      background:linear-gradient(135deg,#fff 0%,#f8f9ff 100%);
+      padding:20px;
+      border-radius:12px;
+      border:1px solid rgba(13,110,253,0.08);
+      display:flex;
+      flex-direction:column;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .stat:hover{
+      transform:translateY(-2px);
+      box-shadow:0 4px 12px rgba(0,0,0,0.08);
+    }
+    .stat .label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:8px;
+      font-weight:500;
+    }
+    .stat .value{
+      font-weight:700;
+      font-size:28px;
+      color:#0d6efd;
+      line-height:1.2;
+    }
+
+    /* Button styles */
+    .glow-btn{position:relative;transition:box-shadow .25s, transform .1s}
+    .glow-btn:hover{box-shadow:0 10px 24px rgba(13,110,253,.25)}
+    .glow-btn:active{transform:translateY(1px)}
+    @keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(13,110,253,.55)}70%{box-shadow:0 0 0 10px rgba(13,110,253,0)}100%{box-shadow:0 0 0 0 rgba(13,110,253,0)}}
+    .glow-btn:active{animation:glowPulse .6s ease-out}
+
+    /* Table styling */
+    .table-container{
+      overflow-x:auto;
+      margin-top:20px;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+      border-radius:8px;
+      overflow:hidden;
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    }
+    thead th{
+      background:#f8f9fa;
+      padding:14px 12px;
+      text-align:left;
+      font-weight:600;
+      font-size:13px;
+      color:#495057;
+      border-bottom:2px solid #dee2e6;
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+    }
+    tbody td{
+      padding:12px;
+      border-bottom:1px solid #f0f0f0;
+      font-size:14px;
+      vertical-align:middle;
+    }
+    tbody tr{
+      transition:background .15s ease;
+    }
+    tbody tr:hover{
+      background:#f8f9fa;
+    }
+    tbody tr:last-child td{
+      border-bottom:none;
+    }
+
+    .badge{
+      display:inline-block;
+      padding:4px 12px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:600;
+    }
+    .badge-admin{
+      background:#0d6efd;
+      color:#fff;
+    }
+    .badge-sekolah{
+      background:#198754;
+      color:#fff;
+    }
+
+    @media (max-width:900px){
+      .sidebar{
+        transform:translateX(-100%);
+      }
+      .main{
+        margin-left:0;
+      }
+      #sidebar-handle{
+        left:0;
+        transform:translateY(-50%) translateX(0);
+      }
+      body.sidebar-visible .sidebar{
+        transform:translateX(0);
+      }
+      body.sidebar-visible .main{
+        margin-left:var(--sidebar-w);
+      }
+      body.sidebar-visible #sidebar-handle{
+        left:var(--sidebar-w);
+        transform:translateY(-50%) translateX(-50%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="website logo.png" alt="e-PERKASA Logo">
+      <div style="text-align: center;">
+        <h1 style="display: block; font-size: 18px; margin: 5px 0 0 0; color: white;">e-PERKASA</h1>
+        <small style="display: block; font-size: 13px; opacity: 0.9;">PPD Kota Tinggi</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="admin_dashboard.html" data-key="dashboard"><i class="fa fa-home"></i> Laman Utama</a>
+      <a href="analisisLaporanAdmin.html" data-key="analisis"><i class="fa fa-chart-pie"></i> Analisis & Laporan</a>
+      <a href="senaraiSekolah.html" data-key="senarai"><i class="fa fa-school"></i> Senarai Sekolah</a>
+      <a href="pengguna.html" data-key="pengguna" class="active"><i class="fa fa-users"></i> Pengguna</a>
+      <a href="maklumatUnitSppAdmin.html" data-key="info"><i class="fa fa-info-circle"></i> Maklumat Unit SPP</a>
+      <a href="faqAdmin.html" data-key="faq"><i class="fa fa-question-circle"></i> FAQ</a>
+    </nav>
+
+    <div class="footer">
+      <div style="font-weight:600">Unit SPP</div>
+      <div style="font-size:13px">PPD Kota Tinggi</div>
+      <div style="margin-top:8px;font-size:12px">Versi: 1.0</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 style="margin:0 0 6px 0">Pengguna</h2>
+        <div style="color:var(--muted);font-size:14px">Senarai pengguna yang telah log masuk ke dalam sistem</div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button id="btn-toggle-sidebar" class="glow-btn" title="Sembunyi/Tunjuk Menu" style="background:#0d6efd;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">☰</button>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--muted)">Log masuk sebagai</div>
+          <div style="font-weight:700" id="admin-name-top">Pengguna</div>
+        </div>
+        <button onclick="exportTableToCSV()" class="glow-btn" style="background:#198754;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer"><i class="fa fa-file-csv"></i> Muat Turun CSV</button>
+        <button onclick="window.print()" class="glow-btn" style="background:#0d6efd;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer"><i class="fa fa-print"></i> Cetak</button>
+        <button id="btn-logout" class="glow-btn" style="background:var(--ppd-blue);color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">Logout</button>
+      </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card">
+      <div style="margin-bottom:20px">
+        <h3 style="margin:0 0 6px 0;font-size:20px;color:#333;font-weight:600">Tapisan Pengguna</h3>
+        <p style="margin:0;font-size:14px;color:var(--muted)">Pilih tarikh untuk melihat log masuk pengguna</p>
+      </div>
+      
+      <div class="filters">
+        <div>
+          <div class="label">Tarikh Dari</div>
+          <input type="date" id="filter-date-from" onchange="applyFilters()">
+        </div>
+        <div>
+          <div class="label">Tarikh Hingga</div>
+          <input type="date" id="filter-date-to" onchange="applyFilters()">
+        </div>
+        <div>
+          <div class="label">Peranan</div>
+          <select id="filter-role" onchange="applyFilters()">
+            <option value="">Semua Peranan</option>
+            <option value="admin">Admin</option>
+            <option value="sekolah">Sekolah</option>
+          </select>
+        </div>
+        <div>
+          <div class="label">Nama Pengguna</div>
+          <input type="text" id="filter-username" placeholder="Cari nama pengguna..." onkeyup="applyFilters()">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button onclick="resetFilters()" class="glow-btn" style="background:#6c757d;color:#fff;padding:10px 24px;border-radius:8px;border:0;cursor:pointer;font-weight:600;height:42px;width:100%"><i class="fa fa-refresh"></i> Set Semula</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="label">Jumlah Log Masuk (dipaparkan)</div>
+        <div id="stat-total" class="value">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Admin</div>
+        <div id="stat-admin" class="value" style="color:#0d6efd">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Sekolah</div>
+        <div id="stat-sekolah" class="value" style="color:#198754">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Hari Ini</div>
+        <div id="stat-today" class="value" style="color:#ffc107">0</div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card" id="print-area">
+      <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #f0f0f0">
+        <h3 style="margin:0 0 6px 0;font-size:20px;color:#333;font-weight:600;display:flex;align-items:center;gap:10px">
+          <i class="fa fa-list"></i> Senarai Log Masuk Pengguna
+        </h3>
+        <p style="margin:0;font-size:13px;color:var(--muted)">Rekod semua pengguna yang telah log masuk ke dalam sistem</p>
+      </div>
+
+      <div class="table-container">
+        <table id="users-table">
+          <thead>
+            <tr>
+              <th style="width:48px">BIL</th>
+              <th>NAMA PENGGUNA</th>
+              <th>PERANAN</th>
+              <th>KOD SEKOLAH</th>
+              <th>NAMA SEKOLAH</th>
+              <th>TARIKH & MASA LOG MASUK</th>
+              <th>IP ADDRESS</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody id="users-body">
+            <!-- Data will be populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Sidebar handle -->
+<button id="sidebar-handle" title="Sembunyi/Tunjuk Menu">◀</button>
+
+<script>
+// Function to get login history from localStorage
+function getLoginHistory(){
+  try {
+    var history = localStorage.getItem('epk_login_history');
+    return history ? JSON.parse(history) : [];
+  } catch(e) {
+    return [];
+  }
+}
+
+// Function to save login history
+function saveLoginHistory(history){
+  try {
+    localStorage.setItem('epk_login_history', JSON.stringify(history));
+  } catch(e) {}
+}
+
+// Function to record login (called on login)
+function recordLogin(username, role, schoolCode, schoolName){
+  var history = getLoginHistory();
+  var loginRecord = {
+    id: Date.now(),
+    username: username,
+    role: role,
+    schoolCode: schoolCode || '',
+    schoolName: schoolName || '',
+    loginDate: new Date().toISOString(),
+    loginDateFormatted: formatDateTime(new Date()),
+    ipAddress: '127.0.0.1', // In production, get from server
+    status: 'Aktif'
+  };
+  history.unshift(loginRecord); // Add to beginning
+  
+  // Keep only last 1000 records
+  if (history.length > 1000) {
+    history = history.slice(0, 1000);
+  }
+  
+  saveLoginHistory(history);
+}
+
+// Format date and time
+function formatDateTime(date){
+  var d = new Date(date);
+  var day = String(d.getDate()).padStart(2, '0');
+  var month = String(d.getMonth() + 1).padStart(2, '0');
+  var year = d.getFullYear();
+  var hours = String(d.getHours()).padStart(2, '0');
+  var minutes = String(d.getMinutes()).padStart(2, '0');
+  return day + '-' + month + '-' + year + ' ' + hours + ':' + minutes;
+}
+
+// Format date only
+function formatDateOnly(dateStr){
+  var d = new Date(dateStr);
+  var day = String(d.getDate()).padStart(2, '0');
+  var month = String(d.getMonth() + 1).padStart(2, '0');
+  var year = d.getFullYear();
+  return day + '-' + month + '-' + year;
+}
+
+// Get date in YYYY-MM-DD format for input
+function getDateInputFormat(date){
+  if (!date) return '';
+  var d = new Date(date);
+  var year = d.getFullYear();
+  var month = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
+}
+
+// Apply filters
+function applyFilters(){
+  var dateFrom = document.getElementById('filter-date-from').value;
+  var dateTo = document.getElementById('filter-date-to').value;
+  var role = document.getElementById('filter-role').value;
+  var username = document.getElementById('filter-username').value.toLowerCase();
+  
+  var history = getLoginHistory();
+  var filtered = history.filter(function(record){
+    var recordDate = record.loginDate.split('T')[0]; // Get YYYY-MM-DD from ISO string
+    var matchesDateFrom = !dateFrom || recordDate >= dateFrom;
+    var matchesDateTo = !dateTo || recordDate <= dateTo;
+    var matchesRole = !role || record.role === role;
+    var matchesUsername = !username || record.username.toLowerCase().indexOf(username) !== -1;
+    
+    return matchesDateFrom && matchesDateTo && matchesRole && matchesUsername;
+  });
+  
+  // Sort by date (most recent first)
+  filtered.sort(function(a, b){
+    return new Date(b.loginDate) - new Date(a.loginDate);
+  });
+  
+  renderTable(filtered);
+  updateStats(filtered);
+}
+
+// Reset filters
+function resetFilters(){
+  document.getElementById('filter-date-from').value = '';
+  document.getElementById('filter-date-to').value = '';
+  document.getElementById('filter-role').value = '';
+  document.getElementById('filter-username').value = '';
+  applyFilters();
+}
+
+// Render table
+function renderTable(data){
+  var tbody = document.getElementById('users-body');
+  tbody.innerHTML = '';
+  
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--muted)">Tiada data ditemui</td></tr>';
+    return;
+  }
+  
+  data.forEach(function(record, index){
+    var tr = document.createElement('tr');
+    var roleBadge = record.role === 'admin' ? 
+      '<span class="badge badge-admin">Admin</span>' : 
+      '<span class="badge badge-sekolah">Sekolah</span>';
+    
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td><strong>${record.username}</strong></td>
+      <td>${roleBadge}</td>
+      <td>${record.schoolCode || '-'}</td>
+      <td>${record.schoolName || '-'}</td>
+      <td>${record.loginDateFormatted}</td>
+      <td>${record.ipAddress}</td>
+      <td><span style="color:#198754;font-weight:600">${record.status}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Update stats
+function updateStats(data){
+  var total = data.length;
+  var admin = data.filter(function(r){ return r.role === 'admin'; }).length;
+  var sekolah = data.filter(function(r){ return r.role === 'sekolah'; }).length;
+  
+  // Count today's logins
+  var today = new Date().toISOString().split('T')[0];
+  var todayCount = data.filter(function(r){
+    return r.loginDate.split('T')[0] === today;
+  }).length;
+  
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-admin').textContent = admin;
+  document.getElementById('stat-sekolah').textContent = sekolah;
+  document.getElementById('stat-today').textContent = todayCount;
+}
+
+// Export to CSV
+function exportTableToCSV(){
+  var rows = document.querySelectorAll('#users-table tbody tr');
+  if (rows.length === 0) {
+    alert('Tiada data untuk dieksport.');
+    return;
+  }
+  
+  var csv = [];
+  var headers = ['Bil', 'Nama Pengguna', 'Peranan', 'Kod Sekolah', 'Nama Sekolah', 'Tarikh & Masa Log Masuk', 'IP Address', 'Status'];
+  csv.push(headers.join(','));
+  
+  rows.forEach(function(r){
+    var cols = r.querySelectorAll('td');
+    var arr = [];
+    cols.forEach(function(c, i){
+      if (i === 2) {
+        // Skip badge HTML, get text only
+        var badge = c.querySelector('.badge');
+        arr.push(badge ? badge.textContent : c.innerText);
+      } else {
+        var txt = c.innerText.replace(/"/g, '""');
+        if (txt.indexOf(',') !== -1) txt = `"${txt}"`;
+        arr.push(txt);
+      }
+    });
+    csv.push(arr.join(','));
+  });
+  
+  var blob = new Blob([csv.join('\n')], {type: 'text/csv;charset=utf-8;'});
+  var link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.setAttribute('download', 'senarai_pengguna_' + new Date().toISOString().slice(0,10) + '.csv');
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function(){
+  // Admin authentication
+  try {
+    var role = localStorage.getItem('epk_role');
+    var name = localStorage.getItem('epk_username') || 'Pengguna';
+    if (role !== 'admin') {
+      window.location.href = 'login.html';
+      return;
+    }
+    var nameElement = document.getElementById('admin-name-top');
+    if (nameElement) nameElement.textContent = name;
+    
+    var logout = document.getElementById('btn-logout');
+    if (logout) {
+      logout.addEventListener('click', function(){
+        try {
+          localStorage.removeItem('epk_role');
+          localStorage.removeItem('epk_username');
+          localStorage.removeItem('epk_remember');
+        } catch(e) {}
+        window.location.href = 'login.html';
+      });
+    }
+  } catch(e) {}
+
+  // Sidebar nav: persist & apply active
+  (function initNavActive(){
+    var nav = document.querySelector('.nav');
+    if (!nav) return;
+    var links = Array.from(nav.querySelectorAll('a[data-key]'));
+    if (!links.length) return;
+
+    function applyActive(key){
+      links.forEach(function(l){
+        l.classList.toggle('active', l.getAttribute('data-key') === key);
+      });
+    }
+
+    applyActive('pengguna');
+
+    links.forEach(function(a){
+      a.addEventListener('click', function(e){
+        var key = a.getAttribute('data-key') || '';
+        applyActive(key);
+        try { localStorage.setItem('epk_active_menu', key); } catch(e){}
+        if ((a.getAttribute('href')||'').trim() === '#') e.preventDefault();
+      });
+    });
+  })();
+
+  // Sidebar toggle with persistence
+  var sideBtn = document.getElementById('btn-toggle-sidebar');
+  var edge = document.getElementById('sidebar-handle');
+  
+  function applySidebar(hidden){
+    if (hidden){ 
+      document.body.classList.add('sidebar-hidden'); 
+    } else { 
+      document.body.classList.remove('sidebar-hidden'); 
+    }
+    syncEdgeIcon();
+  }
+  
+  function syncEdgeIcon(){
+    if (!edge) return;
+    edge.textContent = document.body.classList.contains('sidebar-hidden') ? '▶' : '◀';
+  }
+  
+  // Restore saved sidebar state
+  try {
+    var savedSide = localStorage.getItem('epk_admin_sidebar_hidden') === '1';
+    applySidebar(savedSide);
+  } catch(e) {}
+  
+  // Toggle button click handler
+  if (sideBtn){
+    sideBtn.addEventListener('click', function(){
+      var hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+      try { localStorage.setItem('epk_admin_sidebar_hidden', hidden ? '1' : '0'); } catch(e) {}
+    });
+  }
+
+  // Edge handle click handler
+  if (edge){
+    edge.addEventListener('click', function(){
+      var hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+      try { localStorage.setItem('epk_admin_sidebar_hidden', hidden ? '1' : '0'); } catch(e) {}
+    });
+  }
+
+  // Set default date filters (last 7 days)
+  var today = new Date();
+  var lastWeek = new Date(today);
+  lastWeek.setDate(lastWeek.getDate() - 7);
+  
+  document.getElementById('filter-date-from').value = lastWeek.toISOString().split('T')[0];
+  document.getElementById('filter-date-to').value = today.toISOString().split('T')[0];
+  
+  // Load and display login history
+  applyFilters();
+  
+  // Initialize sample data if no history exists (for demo purposes)
+  var history = getLoginHistory();
+  if (history.length === 0) {
+    // Add some sample login records for demonstration (multiple days)
+    var now = Date.now();
+    var sampleRecords = [
+      // Today's logins
+      {
+        id: now - 1800000, // 30 minutes ago
+        username: 'Admin',
+        role: 'admin',
+        schoolCode: '',
+        schoolName: '',
+        loginDate: new Date(now - 1800000).toISOString(),
+        loginDateFormatted: formatDateTime(new Date(now - 1800000)),
+        ipAddress: '127.0.0.1',
+        status: 'Aktif'
+      },
+      {
+        id: now - 3600000, // 1 hour ago
+        username: 'sekolah.demo@moe.gov.my',
+        role: 'sekolah',
+        schoolCode: 'JBA1234',
+        schoolName: 'SMK Kota Tinggi',
+        loginDate: new Date(now - 3600000).toISOString(),
+        loginDateFormatted: formatDateTime(new Date(now - 3600000)),
+        ipAddress: '127.0.0.1',
+        status: 'Aktif'
+      },
+      // Yesterday's logins
+      {
+        id: now - 86400000 - 7200000, // Yesterday, 2 hours ago
+        username: 'Admin',
+        role: 'admin',
+        schoolCode: '',
+        schoolName: '',
+        loginDate: new Date(now - 86400000 - 7200000).toISOString(),
+        loginDateFormatted: formatDateTime(new Date(now - 86400000 - 7200000)),
+        ipAddress: '127.0.0.1',
+        status: 'Aktif'
+      },
+      {
+        id: now - 86400000, // Yesterday
+        username: 'sekolah.demo@moe.gov.my',
+        role: 'sekolah',
+        schoolCode: 'JBA1234',
+        schoolName: 'SMK Kota Tinggi',
+        loginDate: new Date(now - 86400000).toISOString(),
+        loginDateFormatted: formatDateTime(new Date(now - 86400000)),
+        ipAddress: '127.0.0.1',
+        status: 'Aktif'
+      },
+      // 3 days ago
+      {
+        id: now - 259200000, // 3 days ago
+        username: 'Admin',
+        role: 'admin',
+        schoolCode: '',
+        schoolName: '',
+        loginDate: new Date(now - 259200000).toISOString(),
+        loginDateFormatted: formatDateTime(new Date(now - 259200000)),
+        ipAddress: '127.0.0.1',
+        status: 'Aktif'
+      },
+      // 5 days ago
+      {
+        id: now - 432000000, // 5 days ago
+        username: 'sekolah.demo@moe.gov.my',
+        role: 'sekolah',
+        schoolCode: 'JBA1234',
+        schoolName: 'SMK Kota Tinggi',
+        loginDate: new Date(now - 432000000).toISOString(),
+        loginDateFormatted: formatDateTime(new Date(now - 432000000)),
+        ipAddress: '127.0.0.1',
+        status: 'Aktif'
+      }
+    ];
+    saveLoginHistory(sampleRecords);
+    applyFilters(); // Refresh after adding sample data
+  }
+});
+</script>
+
+</body>
+</html>
+

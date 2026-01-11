@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Analisis & Laporan | e-PERKASA PPD Kota Tinggi</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root{
+      --ppd-blue: #0d6efd;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --muted: #6c757d;
+      --radius: 10px;
+      --sidebar-w: 220px;
+    }
+    *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{margin:0;background:var(--bg);color:#222}
+    .app{display:flex;min-height:100vh}
+
+    /* SIDEBAR - Standardized style */
+    .sidebar{
+      width:var(--sidebar-w);
+      background: linear-gradient(180deg,#0b63e6 0%, #0b5ed7 45%, #0a4fc0 100%);
+      color:#fff;
+      padding:22px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      box-shadow: inset -6px 0 10px rgba(2,6,23,0.06);
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px;
+    }
+    .logo img{
+      width: 120px;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      padding: 5px;
+      object-fit: contain;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      background: white;
+      border-radius: 8px;
+    }
+    .logo h1{font-size:16px;margin:0;line-height:1;color:#eaf6ff;display:none}
+    .logo div{display:none}
+    .logo div small{display:block;color:rgba(255,255,255,0.9);font-size:12px}
+
+    .nav{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    .nav a{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:14px 12px;
+      border-radius:12px;
+      color:rgba(234,246,255,0.98);
+      text-decoration:none;
+      margin-bottom:4px;
+      transition:transform .12s ease, box-shadow .18s ease, background .18s ease;
+      font-weight:600;
+      font-size:16px;
+    }
+    .nav a i{
+      width:36px;
+      height:36px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+      color:rgba(255,255,255,0.95);
+      border-radius:8px;
+      background:transparent;
+      transition:background .12s ease, color .12s ease;
+    }
+
+    .nav a:hover{
+      transform:translateX(6px);
+      background: rgba(255,255,255,0.03);
+      box-shadow:0 8px 20px rgba(2,6,23,0.06);
+    }
+
+    .nav a.active{
+      background: linear-gradient(135deg,#33c281,#17a05f);
+      color:#ffffff;
+      box-shadow: 0 12px 30px rgba(17,92,59,0.18);
+      transform:translateX(6px);
+    }
+    .nav a.active i{
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(32,201,151,0.10);
+    }
+
+    .sidebar .footer{font-size:13px;color:rgba(255,255,255,0.85)}
+
+    /* MAIN */
+    .main{flex:1;padding:20px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 6px 18px rgba(20,20,50,0.06)}
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .filters select, .filters input{padding:10px;border-radius:8px;border:1px solid #ddd;background:#fff}
+    .actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+    /* Sidebar handle */
+    #sidebar-handle{
+      position:fixed;
+      top:140px;
+      left:calc(var(--sidebar-w) - 18px);
+      z-index:1100;
+      background:#0d6efd;
+      color:#fff;
+      border:0;
+      border-radius:8px;
+      padding:8px 10px;
+      cursor:pointer;
+      box-shadow:0 6px 14px rgba(13,110,253,.22);
+      transition:left .22s ease, background .2s, transform .12s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:36px;
+      height:36px;
+    }
+    body.sidebar-hidden .sidebar{display:none}
+    body.sidebar-hidden .main{padding-left:20px}
+    body.sidebar-hidden #sidebar-handle{
+      left:8px;
+      background:#0b5ed7;
+      border-radius:8px;
+    }
+
+    .charts{display:grid;grid-template-columns:1fr 380px;gap:14px;margin-bottom:14px}
+    .chart-card{padding:12px}
+
+    /* table */
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden}
+    thead th{background:#f1f4f8;padding:12px;text-align:left;font-weight:600;border-bottom:1px solid #eee}
+    tbody td{padding:10px;border-bottom:1px solid #f2f4f6}
+    tbody tr:hover{background:#fbfbff}
+
+    /* small helpers */
+    .label{font-size:13px;color:var(--muted);margin-bottom:6px}
+    .stat-row{display:flex;gap:12px}
+    .stat{background:linear-gradient(90deg,#fff,#fbfdff);padding:12px;border-radius:8px;min-width:140px;display:flex;flex-direction:column}
+
+    /* Button styles */
+    .glow-btn{position:relative;transition:box-shadow .25s, transform .1s}
+    .glow-btn:hover{box-shadow:0 10px 24px rgba(13,110,253,.25)}
+    .glow-btn:active{transform:translateY(1px)}
+    @keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(13,110,253,.55)}70%{box-shadow:0 0 0 10px rgba(13,110,253,0)}100%{box-shadow:0 0 0 0 rgba(13,110,253,0)}}
+    .glow-btn:active{animation:glowPulse .6s ease-out}
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 14px;
+      border-radius:10px;
+      border:1px solid rgba(13,110,253,0.12);
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      color:#fff;
+      background:linear-gradient(90deg,#0b5ed7,#0d6efd);
+      box-shadow:0 8px 20px rgba(13,110,253,0.10);
+      transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+      text-decoration:none;
+    }
+    .btn i{ display:inline-block; width:18px; text-align:center; }
+
+    .btn-primary{
+      background:linear-gradient(90deg,#0b5ed7,#0d6efd);
+      border-color:rgba(13,110,253,0.14);
+    }
+
+    .btn-success{
+      background:linear-gradient(90deg,#198754,#157347);
+      border-color:rgba(25,135,84,0.14);
+      box-shadow:0 8px 20px rgba(25,135,84,0.08);
+    }
+
+    .btn:hover{
+      transform:translateY(-3px);
+      box-shadow:0 12px 30px rgba(20,30,80,0.12);
+      opacity:0.98;
+    }
+    .btn:active{ transform:translateY(0); }
+    .btn:focus{ outline:none; box-shadow:0 0 0 6px rgba(13,110,253,0.08); }
+
+    @media (max-width:900px){
+      .charts{grid-template-columns:1fr; }
+      .sidebar{display:none}
+      #sidebar-handle{ left:8px; top:100px }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; }
+      .card { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="logo">
+      <img src="website logo.png" alt="e-PERKASA Logo">
+      <div style="text-align: center;">
+        <h1 style="display: block; font-size: 18px; margin: 5px 0 0 0; color: white;">e-PERKASA</h1>
+        <small style="display: block; font-size: 13px; opacity: 0.9;">PPD Kota Tinggi</small>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="admin_dashboard.html" data-key="dashboard"><i class="fa fa-home"></i> Laman Utama</a>
+      <a href="analisisLaporanAdmin.html" data-key="analisis" class="active"><i class="fa fa-chart-pie"></i> Analisis & Laporan</a>
+      <a href="senaraiSekolah.html" data-key="senarai"><i class="fa fa-school"></i> Senarai Sekolah</a>
+      <a href="pengguna.html" data-key="pengguna"><i class="fa fa-users"></i> Pengguna</a>
+      <a href="maklumatUnitSppAdmin.html" data-key="info"><i class="fa fa-info-circle"></i> Maklumat Unit SPP</a>
+      <a href="faqAdmin.html" data-key="faq"><i class="fa fa-question-circle"></i>  FAQ</a>
+    </nav>
+
+    <div class="footer">
+      <div style="font-weight:600">Unit SPP</div>
+      <div style="font-size:13px">PPD Kota Tinggi</div>
+      <div style="margin-top:8px;font-size:12px">Versi: 1.0</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 style="margin:0">Analisis & Laporan</h2>
+        <div style="color:var(--muted);font-size:14px">Ringkasan & laporan berdasarkan pilihan tapisan</div>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center" class="no-print">
+        <div style="text-align:right">
+          <div style="font-size:12px;color:var(--muted)">Log masuk sebagai</div>
+          <div style="font-weight:700" id="admin-name-top">Pengguna</div>
+        </div>
+        <button id="btn-toggle-sidebar" class="glow-btn" title="Sembunyi/Tunjuk Menu" style="background:#0d6efd;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">☰</button>
+        <button onclick="exportAllCSV()" class="btn btn-success glow-btn"><i class="fa fa-file-csv"></i> Muat Turun Excel</button>
+        <button onclick="window.print()" class="btn btn-primary glow-btn"><i class="fa fa-print"></i> Cetak / PDF</button>
+        <button id="btn-logout" class="glow-btn" style="background:var(--ppd-blue);color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">Logout</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <!-- Filters -->
+      <div class="filters no-print">
+        <div>
+          <div class="label">Peperiksaan</div>
+          <select id="fPeperiksaan">
+            <option value="">Semua Peperiksaan</option>
+            <option>SPM</option><option>STPM</option><option>STAM</option><option>MUET</option>
+            <option>SVM</option><option>UPSR</option><option>PT3</option><option>ABRSM</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="label">Jenis Peperiksaan</div>
+          <select id="fJenisPeperiksaan">
+            <option value="">Semua Jenis</option>
+            <option>Ulangan</option><option>Akhir Tahun</option><option>Percubaan</option><option>Praktikal</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="label">Tahun</div>
+          <select id="fTahun">
+            <option value="">Semua Tahun</option>
+            <option>2023</option><option>2024</option><option selected>2025</option><option>2026</option>
+          </select>
+        </div>
+
+        <div style="flex:1;min-width:200px">
+          <div class="label">Sekolah</div>
+          <select id="fSekolah">
+            <option value="">Semua Sekolah</option>
+            <option>SMK Kota Tinggi</option>
+            <option>SM Vokasional</option>
+            <option>SM Agama</option>
+            <option>SM Teknik</option>
+          </select>
+        </div>
+
+        <div style="min-width:220px">
+          <div class="label">Jenis Permohonan</div>
+          <select id="fJenisPermohonan">
+            <option value="">Semua Jenis Permohonan</option>
+            <option>CALON PINDAH PUSAT/ PINDAH MENUMPANG</option>
+            <option>PEMBETULAN MAKLUMAT CALON</option>
+            <option>PEMBETULAN MAKLUMAT MATA PELAJARAN (GUGUR/ TAMBAH)</option>
+            <option>CALON LEWAT MENDAFTAR</option>
+            <option>CALON BERKEPERLUAN KHAS (CBK) / CALON BERKEPERLUAN PENDIDIKAN KHAS</option>
+            <option>CALON BAWAH KOHOT UMUR</option>
+            <option>PEMBATALAN PENDAFTARAN CALON</option>
+            <option>PERMOHONAN PENGECUALIAN LISAN/UAS</option>
+            <option>PENGHANTARAN RUMUSAN PENDAFTARAN</option>
+          </select>
+        </div>
+
+        <div style="align-self:end">
+          <button onclick="applyFilters()" class="btn btn-primary">Tapis</button>
+        </div>
+      </div>
+
+      <!-- quick stats -->
+      <div style="display:flex;gap:12px;margin-top:6px;margin-bottom:12px;flex-wrap:wrap">
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">Jumlah Permohonan (dipaparkan)</div>
+          <div id="statTotal" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">Menunggu Semakan</div>
+          <div id="statPending" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">Disemak (PPD)</div>
+          <div id="statPPD" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+        <div class="stat card">
+          <div style="font-size:13px;color:var(--muted)">Diluluskan / Ditolak</div>
+          <div id="statDone" style="font-weight:700;font-size:20px;margin-top:6px">0</div>
+        </div>
+      </div>
+
+      <!-- charts + sidebar -->
+      <div class="charts">
+        <div class="card chart-card">
+          <canvas id="barChart" height="220"></canvas>
+        </div>
+
+        <div class="card chart-card">
+          <div style="margin-bottom:12px"><strong>Status Permohonan</strong></div>
+          <canvas id="pieChart" height="200"></canvas>
+          <div style="margin-top:10px">
+            <strong>Trend (bulan)</strong>
+            <canvas id="lineChart" height="120"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- table -->
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:700;margin-bottom:8px">Senarai Permohonan</div>
+        <table id="tblData">
+          <thead>
+            <tr>
+              <th style="width:40px">Bil</th>
+              <th>Nama</th>
+              <th>No KP</th>
+              <th>Sekolah</th>
+              <th>Peperiksaan</th>
+              <th>Tahun</th>
+              <th>Jenis Permohonan</th>
+              <th>Status</th>
+              <th>Tarikh</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Sidebar handle -->
+<button id="sidebar-handle" title="Sembunyi/Tunjuk Menu">◀</button>
+
+<script>
+/*
+ Sample dataset - replace with API/backend data in production.
+ Fields: id, name, no_kp, sekolah, peperiksaan, jenisPeperiksaan, tahun, jenisPermohonan, status, tarikh
+ status values: 'Menunggu (Sekolah)', 'Disemak (PPD)', 'Diluluskan (JPN)', 'Ditolak (JPN)'
+*/
+const sampleData = [
+  {id:1,name:'Ahmad Sulaiman',no_kp:'980101-01-1234',sekolah:'SMK Kota Tinggi',peperiksaan:'SPM',jenisPeperiksaan:'Akhir Tahun',tahun:'2025',jenisPermohonan:'CALON PINDAH PUSAT/ PINDAH MENUMPANG',status:'Menunggu (Sekolah)',tarikh:'2025-01-12'},
+  {id:2,name:'Siti Mariam',no_kp:'990505-05-4321',sekolah:'SM Vokasional',peperiksaan:'MUET',jenisPeperiksaan:'Percubaan',tahun:'2025',jenisPermohonan:'PEMBETULAN MAKLUMAT CALON',status:'Disemak (PPD)',tarikh:'2025-02-02'},
+  {id:3,name:'Mohd Hafiz',no_kp:'050707-07-5555',sekolah:'SM Agama',peperiksaan:'STAM',jenisPeperiksaan:'Akhir Tahun',tahun:'2024',jenisPermohonan:'CALON BERKEPERLUAN KHAS (CBK) / CALON BERKEPERLUAN PENDIDIKAN KHAS',status:'Menunggu (Sekolah)',tarikh:'2024-11-22'},
+  {id:4,name:'Nur Aisyah',no_kp:'030303-03-8888',sekolah:'SMK Kota Tinggi',peperiksaan:'SPM',jenisPeperiksaan:'Percubaan',tahun:'2025',jenisPermohonan:'PEMBATALAN PENDAFTARAN CALON',status:'Diluluskan (JPN)',tarikh:'2025-03-05'},
+  {id:5,name:'Rizal',no_kp:'040404-04-4444',sekolah:'SM Teknik',peperiksaan:'SVM',jenisPeperiksaan:'Ulangan',tahun:'2025',jenisPermohonan:'CALON LEWAT MENDAFTAR',status:'Ditolak (JPN)',tarikh:'2025-04-09'},
+  {id:6,name:'Amirah',no_kp:'020202-02-2222',sekolah:'SMK Kota Tinggi',peperiksaan:'SPM',jenisPeperiksaan:'Akhir Tahun',tahun:'2025',jenisPermohonan:'PERMOHONAN PENGECUALIAN LISAN/UAS',status:'Disemak (PPD)',tarikh:'2025-02-25'},
+  {id:7,name:'Zulkifli',no_kp:'010101-01-0001',sekolah:'SM Vokasional',peperiksaan:'PT3',jenisPeperiksaan:'Akhir Tahun',tahun:'2024',jenisPermohonan:'PEMBETULAN MAKLUMAT MATA PELAJARAN (GUGUR/ TAMBAH)',status:'Menunggu (Sekolah)',tarikh:'2024-10-14'},
+  {id:8,name:'Siti',no_kp:'060606-06-6666',sekolah:'SM Agama',peperiksaan:'MUET',jenisPeperiksaan:'Percubaan',tahun:'2025',jenisPermohonan:'PENGHANTARAN RUMUSAN PENDAFTARAN',status:'Disemak (PPD)',tarikh:'2025-04-01'},
+  {id:9,name:'Hafizah',no_kp:'070707-07-7777',sekolah:'SM Teknik',peperiksaan:'SPM',jenisPeperiksaan:'Akhir Tahun',tahun:'2025',jenisPermohonan:'CALON BAWAH KOHOT UMUR',status:'Menunggu (Sekolah)',tarikh:'2025-05-11'},
+  {id:10,name:'Faiz',no_kp:'080808-08-8888',sekolah:'SMK Kota Tinggi',peperiksaan:'ABRSM',jenisPeperiksaan:'Praktikal',tahun:'2023',jenisPermohonan:'PEMBETULAN MAKLUMAT CALON',status:'Diluluskan (JPN)',tarikh:'2023-09-05'}
+];
+
+// Global variables
+let currentFilteredData = [];
+let barChart = null, pieChart = null, lineChart = null;
+
+// Build table and charts based on filtered data
+function renderAll(data) {
+  currentFilteredData = data;
+  renderStats(data);
+  renderTable(data);
+  renderBarChart(data);
+  renderPieChart(data);
+  renderLineChart(data);
+}
+
+// Stats
+function renderStats(data){
+  const total = data.length;
+  const pending = data.filter(d => d.status.includes('Menunggu')).length;
+  const ppd = data.filter(d => d.status.includes('Disemak')).length;
+  const done = data.filter(d => d.status.includes('Diluluskan') || d.status.includes('Ditolak')).length;
+  
+  document.getElementById('statTotal').innerText = total;
+  document.getElementById('statPending').innerText = pending;
+  document.getElementById('statPPD').innerText = ppd;
+  document.getElementById('statDone').innerText = done;
+}
+
+// Table
+function renderTable(data){
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:20px;color:var(--muted)">Tiada data ditemui</td></tr>';
+    return;
+  }
+  
+  data.forEach((row, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${row.name}</td>
+      <td>${row.no_kp}</td>
+      <td>${row.sekolah}</td>
+      <td>${row.peperiksaan}</td>
+      <td>${row.tahun}</td>
+      <td>${row.jenisPermohonan}</td>
+      <td>${row.status}</td>
+      <td>${formatDate(row.tarikh)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// Bar chart: jumlah ikut jenis permohonan
+function renderBarChart(data){
+  const ctx = document.getElementById('barChart');
+  if (!ctx) return;
+  
+  // Destroy existing chart
+  if(barChart) { 
+    barChart.destroy(); 
+    barChart = null; 
+  }
+
+  // calculate counts by jenisPermohonan
+  const counts = {};
+  data.forEach(d => {
+    counts[d.jenisPermohonan] = (counts[d.jenisPermohonan] || 0) + 1;
+  });
+  
+  const labels = Object.keys(counts);
+  const values = labels.map(l => counts[l]);
+
+  barChart = new Chart(ctx, {
+    type: 'bar',
+    data: { 
+      labels, 
+      datasets: [{ 
+        label: 'Bil Permohonan', 
+        data: values, 
+        backgroundColor: 'rgba(13,110,253,0.85)',
+        borderColor: 'rgba(13,110,253,1)',
+        borderWidth: 1
+      }] 
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      responsive: true,
+      scales: { 
+        x: { 
+          ticks: { autoSkip: false } 
+        }, 
+        y: { 
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        } 
+      }
+    }
+  });
+}
+
+// Pie chart: status breakdown
+function renderPieChart(data){
+  const ctx = document.getElementById('pieChart');
+  if (!ctx) return;
+  
+  if(pieChart){ 
+    pieChart.destroy(); 
+    pieChart = null; 
+  }
+
+  const counts = {};
+  data.forEach(d => {
+    counts[d.status] = (counts[d.status] || 0) + 1;
+  });
+  
+  const labels = Object.keys(counts);
+  const values = labels.map(l => counts[l]);
+  const colors = ['#ffc107', '#0d6efd', '#198754', '#dc3545', '#6f42c1', '#fd7e14'];
+
+  pieChart = new Chart(ctx, {
+    type: 'pie',
+    data: { 
+      labels, 
+      datasets: [{ 
+        data: values, 
+        backgroundColor: colors,
+        borderWidth: 1
+      }] 
+    },
+    options: { 
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom'
+        }
+      }
+    }
+  });
+}
+
+// Line chart: trend by month for selected year
+function renderLineChart(data){
+  const ctx = document.getElementById('lineChart');
+  if (!ctx) return;
+  
+  if(lineChart){ 
+    lineChart.destroy(); 
+    lineChart = null; 
+  }
+
+  const months = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+  const counts = new Array(12).fill(0);
+  
+  data.forEach(d => {
+    try {
+      const dt = new Date(d.tarikh);
+      if (!isNaN(dt)) {
+        counts[dt.getMonth()]++;
+      }
+    } catch (e) {
+      // If date parsing fails, try manual parsing
+      const parts = d.tarikh.split('-');
+      if (parts.length === 3) {
+        const m = parseInt(parts[1], 10) - 1;
+        if (m >= 0 && m < 12) counts[m]++;
+      }
+    }
+  });
+
+  lineChart = new Chart(ctx, {
+    type: 'line',
+    data: { 
+      labels: months, 
+      datasets: [{ 
+        label: 'Permohonan / Bulan', 
+        data: counts, 
+        borderColor: '#0d6efd',
+        backgroundColor: 'rgba(13,110,253,0.1)',
+        fill: true,
+        tension: 0.2 
+      }]
+    },
+    options: { 
+      plugins: { legend: { display: false } }, 
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { stepSize: 1 }
+        }
+      }
+    }
+  });
+}
+
+// Apply filters from UI
+function applyFilters(){
+  const p = document.getElementById('fPeperiksaan').value;
+  const jp = document.getElementById('fJenisPeperiksaan').value;
+  const tahun = document.getElementById('fTahun').value;
+  const sekolah = document.getElementById('fSekolah').value;
+  const jenisPerm = document.getElementById('fJenisPermohonan').value;
+
+  let filtered = sampleData.filter(item => {
+    return (!p || item.peperiksaan === p) &&
+           (!jp || item.jenisPeperiksaan === jp) &&
+           (!tahun || item.tahun === tahun) &&
+           (!sekolah || item.sekolah === sekolah) &&
+           (!jenisPerm || item.jenisPermohonan === jenisPerm);
+  });
+
+  renderAll(filtered);
+}
+
+// CSV export of currently displayed data
+function exportAllCSV(){
+  if (currentFilteredData.length === 0) {
+    alert('Tiada data untuk dimuat turun');
+    return;
+  }
+
+  const headers = ['Bil','Nama','No KP','Sekolah','Peperiksaan','Tahun','Jenis Permohonan','Status','Tarikh'];
+  const csvRows = [headers.join(',')];
+  
+  currentFilteredData.forEach((row, index) => {
+    const values = [
+      index + 1,
+      `"${row.name}"`,
+      `"${row.no_kp}"`,
+      `"${row.sekolah}"`,
+      `"${row.peperiksaan}"`,
+      `"${row.tahun}"`,
+      `"${row.jenisPermohonan}"`,
+      `"${row.status}"`,
+      `"${formatDate(row.tarikh)}"`
+    ];
+    csvRows.push(values.join(','));
+  });
+
+  const csvString = csvRows.join('\n');
+  const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  
+  link.setAttribute('href', url);
+  link.setAttribute('download', `laporan_permohonan_${new Date().toISOString().slice(0,10)}.csv`);
+  link.style.visibility = 'hidden';
+  
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// Utility function
+function formatDate(dateString) {
+  if (!dateString) return '';
+  try {
+    const date = new Date(dateString);
+    return isNaN(date) ? dateString : date.toLocaleDateString('ms-MY');
+  } catch (e) {
+    return dateString;
+  }
+}
+
+// On load, show all sample data
+document.addEventListener('DOMContentLoaded', function(){
+  // Admin authentication
+  try {
+    var role = localStorage.getItem('epk_role');
+    var name = localStorage.getItem('epk_username') || 'Pengguna';
+    if (role !== 'admin') {
+      window.location.href = 'login.html';
+      return;
+    }
+    var nameElement = document.getElementById('admin-name-top');
+    if (nameElement) nameElement.textContent = name;
+    
+    var logout = document.getElementById('btn-logout');
+    if (logout) {
+      logout.addEventListener('click', function(){
+        try {
+          localStorage.removeItem('epk_role');
+          localStorage.removeItem('epk_username');
+          localStorage.removeItem('epk_remember');
+        } catch(e) {}
+        window.location.href = 'login.html';
+      });
+    }
+  } catch(e) {}
+
+  // Sidebar nav: persist & apply active
+  (function initNavActive(){
+    var nav = document.querySelector('.nav');
+    if (!nav) return;
+    var links = Array.from(nav.querySelectorAll('a[data-key]'));
+    if (!links.length) return;
+
+    function applyActive(key){
+      links.forEach(function(l){
+        l.classList.toggle('active', l.getAttribute('data-key') === key);
+      });
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem('epk_active_menu'); } catch(e){}
+    if (saved) {
+      applyActive(saved);
+    } else {
+      applyActive('analisis');
+    }
+
+    links.forEach(function(a){
+      a.addEventListener('click', function(e){
+        var key = a.getAttribute('data-key') || '';
+        applyActive(key);
+        try { localStorage.setItem('epk_active_menu', key); } catch(e){}
+        if ((a.getAttribute('href')||'').trim() === '#') e.preventDefault();
+      });
+    });
+  })();
+
+  // Sidebar toggle with persistence
+  var sideBtn = document.getElementById('btn-toggle-sidebar');
+  function applySidebar(hidden){
+    if (hidden){ document.body.classList.add('sidebar-hidden'); }
+    else { document.body.classList.remove('sidebar-hidden'); }
+  }
+  try {
+    var savedSide = localStorage.getItem('epk_admin_sidebar_hidden') === '1';
+    applySidebar(savedSide);
+  } catch(e) {}
+  if (sideBtn){
+    sideBtn.addEventListener('click', function(){
+      var hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+      try { localStorage.setItem('epk_admin_sidebar_hidden', hidden ? '1' : '0'); } catch(e) {}
+      syncEdgeIcon();
+    });
+  }
+
+  // Edge handle sync
+  var edge = document.getElementById('sidebar-handle');
+  function syncEdgeIcon(){
+    if (!edge) return;
+    edge.textContent = document.body.classList.contains('sidebar-hidden') ? '▶' : '◀';
+  }
+  
+  if (edge){
+    edge.addEventListener('click', function(){
+      var hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+      try { localStorage.setItem('epk_admin_sidebar_hidden', hidden ? '1' : '0'); } catch(e) {}
+      syncEdgeIcon();
+    });
+    syncEdgeIcon();
+  }
+
+  // Add event listeners to filter inputs for Enter key
+  const filterInputs = document.querySelectorAll('.filters select');
+  filterInputs.forEach(input => {
+    input.addEventListener('change', applyFilters);
+  });
+  
+  renderAll(sampleData);
+});
+
+// Handle window resize for charts
+window.addEventListener('resize', function() {
+  if (barChart) barChart.resize();
+  if (pieChart) pieChart.resize();
+  if (lineChart) lineChart.resize();
+});
+</script>
+
+</body>
+</html>

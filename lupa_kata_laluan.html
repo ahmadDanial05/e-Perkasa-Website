@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Sistem e-PERKASA PPD Kota Tinggi - Lupa Kata Laluan" />
+  <meta name="theme-color" content="#0d6efd" />
+  
+  <link rel="icon" href="website logo.png" type="image/png">
+  <title>Lupa Kata Laluan | e-PERKASA PPD Kota Tinggi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+#sidebar-handle {
+  position: fixed;
+  top: 50%;
+  left: var(--sidebar-w);
+  transform: translateY(-50%) translateX(-50%);
+  z-index: 1100;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--text-primary);
+  border: 1px solid var(--card-border);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 6px;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  transition: var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 56px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#sidebar-handle:hover {
+  transform: translateY(-50%) translateX(-50%) scale(1.05);
+  box-shadow: var(--glow-primary);
+}
+
+#sidebar-handle:active {
+  transform: translateY(-50%) translateX(-50%) scale(0.98);
+}
+
+/* Collapsed state */
+.sidebar-collapsed #sidebar-handle {
+  left: 0;
+  transform: translateY(-50%) translateX(0);
+  border-radius: 0 12px 12px 0;
+}
+
+.sidebar-collapsed #sidebar-handle:hover {
+  transform: translateY(-50%) translateX(0) scale(1.05);
+}
+.sidebar {
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.97) 100%);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  padding: 1.5rem 1rem;
+  overflow-y: auto;
+  transition: var(--transition);
+  border-right: 1px solid var(--card-border);
+}
+
+.sidebar-header {
+  padding: 0 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: var(--transition-fast);
+}
+
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+.sidebar-link i {
+  margin-right: 0.75rem;
+  width: 1.25rem;
+  text-align: center;
+}
+
+.sidebar-link.active {
+  background: var(--primary);
+  color: white;
+  font-weight: 500;
+}
+    * {
+      margin: 0; padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      overflow: hidden;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      text-align: center;
+      padding: 40px 30px;
+    }
+
+    .header .icon {
+      font-size: 3em;
+      margin-bottom: 15px;
+    }
+
+    .header h1 {
+      font-size: 1.8em;
+      margin-bottom: 10px;
+    }
+
+    .header p {
+      font-size: 0.95em;
+      opacity: 0.95;
+    }
+
+    .content {
+      padding: 40px;
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #334155;
+      font-size: 0.95em;
+    }
+
+    .role-tabs {
+      display: flex;
+      margin-bottom: 25px;
+      border-radius: 50px;
+      overflow: hidden;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+
+    .role-tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: none;
+      background: none;
+      font-weight: 600;
+      color: #64748b;
+      font-size: 0.95em;
+      position: relative;
+    }
+
+    .role-tab::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      z-index: 0;
+      transform: translateY(100%);
+      transition: transform 0.3s;
+      border-radius: 50px;
+    }
+
+    .role-tab.active {
+      color: white;
+      z-index: 1;
+    }
+
+    .role-tab.active::before {
+      transform: translateY(0);
+    }
+
+    .role-tab span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .input-group:focus-within {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+
+    .input-group input {
+      flex: 1;
+      padding: 14px 15px 14px 45px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      background: white;
+      width: 100%;
+    }
+
+    .input-group input:focus {
+      outline: none;
+    }
+
+    .input-group .input-icon {
+      position: absolute;
+      left: 15px;
+      color: #94a3b8;
+      font-size: 1.1em;
+      pointer-events: none;
+    }
+
+    .info-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-bottom: 20px;
+      font-size: 0.9em;
+      color: #1e40af;
+      line-height: 1.6;
+    }
+
+    .result-box {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .result-box .password-display {
+      font-size: 1.8em;
+      font-weight: 700;
+      color: #16a34a;
+      margin: 15px 0;
+      letter-spacing: 2px;
+    }
+
+    .result-box .label {
+      font-size: 0.9em;
+      color: #166534;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-primary:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #667eea;
+      border: 2px solid #667eea;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1em;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-secondary:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .back-link a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .content {
+        padding: 30px 20px;
+      }
+      
+      .header {
+        padding: 30px 20px;
+      }
+
+      .header h1 {
+        font-size: 1.5em;
+      }
+    }
+  </style>
+  <style>
+#sidebar-handle {
+  position: fixed;
+  top: 50%;
+  left: var(--sidebar-w);
+  transform: translateY(-50%) translateX(-50%);
+  z-index: 1100;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: var(--text-primary);
+  border: 1px solid var(--card-border);
+  border-radius: 0 12px 12px 0;
+  padding: 12px 6px;
+  cursor: pointer;
+  box-shadow: var(--shadow-lg);
+  transition: var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 56px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#sidebar-handle:hover {
+  transform: translateY(-50%) translateX(-50%) scale(1.05);
+  box-shadow: var(--glow-primary);
+}
+
+#sidebar-handle:active {
+  transform: translateY(-50%) translateX(-50%) scale(0.98);
+}
+
+/* Collapsed state */
+.sidebar-collapsed #sidebar-handle {
+  left: 0;
+  transform: translateY(-50%) translateX(0);
+  border-radius: 0 12px 12px 0;
+}
+
+.sidebar-collapsed #sidebar-handle:hover {
+  transform: translateY(-50%) translateX(0) scale(1.05);
+}
+.sidebar {
+  width: var(--sidebar-w);
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.97) 100%);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+  z-index: 100;
+  padding: 1.5rem 1rem;
+  overflow-y: auto;
+  transition: var(--transition);
+  border-right: 1px solid var(--card-border);
+}
+
+.sidebar-header {
+  padding: 0 0.75rem 1.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius);
+  transition: var(--transition-fast);
+}
+
+.sidebar-link:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+}
+
+.sidebar-link i {
+  margin-right: 0.75rem;
+  width: 1.25rem;
+  text-align: center;
+}
+
+.sidebar-link.active {
+  background: var(--primary);
+  color: white;
+  font-weight: 500;
+}\n:root {
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --primary-light: #818cf8;
+  --secondary: #8b5cf6;
+  --accent: #ec4899;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --info: #0ea5e9;
+  --dark-bg: #0f172a;
+  --darker-bg: #020617;
+  --card-bg: rgba(15, 23, 42, 0.7);
+  --card-border: rgba(148, 163, 184, 0.12);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --radius: 16px;
+  --sidebar-w: 260px;
+  --shadow-md: 0 4px 12px 0 rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 32px 0 rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 20px 48px 0 rgba(0, 0, 0, 0.65);
+  --glow-primary: 0 0 20px rgba(99, 102, 241, 0.4);
+  --transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-fast: all 0.2s ease-out;
+}
+    
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+    
+    /* Ensure text is always readable */
+    h1, h2, h3, h4, h5, h6, p, span, div, a, td, th, label, input, select, textarea, button {
+      color: var(--text-primary);
+    }
+    
+    /* Improve contrast for better readability */
+    .card, .sidebar, .modal-content, table, th, td, input, select, textarea {
+      border-color: var(--border-color);
+    }
+    
+    /* Ensure links are visible and have good contrast */
+    a {
+      color: var(--accent-color);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    
+    a:hover {
+      color: var(--primary-color);
+      text-decoration: underline;
+    }
+    
+    /* Improve form elements visibility */
+    input, select, textarea {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 0.5rem 0.75rem;
+      border-radius: 4px;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+      outline: none;
+    }
+    
+    /* Button styles */
+    .btn, button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .btn:hover, button:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body " class="dark-blue-theme">
+  <div class="container">
+    <div class="header">
+      <div class="icon">&#128274;</div>
+      <h1>Lupa Kata Laluan</h1>
+      <p>Dapatkan semula kata laluan anda</p>
+    </div>
+
+    <div class="content">
+      <div id="step1">
+        <div class="form-group">
+          <label>Pilih Peranan Anda</label>
+          <div class="role-tabs">
+            <button type="button" class="role-tab active" id="role-admin" onclick="selectRole('admin')">
+              <span><i class="fas fa-user-tie"></i> STAFF PPD</span>
+            </button>
+            <button type="button" class="role-tab" id="role-sekolah" onclick="selectRole('sekolah')">
+              <span><i class="fas fa-school"></i> SEKOLAH</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="username-email">Username atau Email</label>
+          <div class="input-group">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" id="username-email" placeholder="Masukkan username atau email anda" required>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <i class="fas fa-info-circle"></i> Masukkan username atau email yang didaftarkan dalam sistem untuk mendapatkan kata laluan anda.
+        </div>
+
+        <button type="button" class="btn-primary" onclick="getPassword()">
+          <i class="fas fa-key"></i> Dapatkan Kata Laluan
+        </button>
+
+        <button type="button" class="btn-secondary" onclick="window.location.href='login.html'">
+          <i class="fas fa-arrow-left"></i> Kembali ke Log Masuk
+        </button>
+      </div>
+
+      <div id="step2" class="hidden">
+        <div class="result-box">
+          <div class="label">Kata Laluan Anda:</div>
+          <div class="password-display" id="password-result">******</div>
+          <button type="button" class="btn-secondary" style="width: auto; padding: 8px 20px; margin-top: 10px;" onclick="copyPassword()">
+            <i class="fas fa-copy"></i> Salin Kata Laluan
+          </button>
+        </div>
+
+        <div class="info-box">
+          <i class="fas fa-shield-alt"></i> <strong>Penting:</strong><br>
+          â€¢ Simpan kata laluan ini dengan selamat<br>
+          â€¢ Jangan kongsikan dengan orang lain<br>
+          â€¢ Log masuk ke sistem untuk menukar kata laluan jika perlu
+        </div>
+
+        <button type="button" class="btn-primary" onclick="window.location.href='login.html'">
+          <i class="fas fa-sign-in-alt"></i> Pergi ke Log Masuk
+        </button>
+
+        <button type="button" class="btn-secondary" onclick="resetForm()">
+          <i class="fas fa-redo"></i> Cari Kata Laluan Lain
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedRole = 'admin';
+
+    function selectRole(role) {
+      selectedRole = role;
+      
+      const adminBtn = document.getElementById('role-admin');
+      const sekolahBtn = document.getElementById('role-sekolah');
+      
+      if (role === 'admin') {
+        adminBtn.classList.add('active');
+        sekolahBtn.classList.remove('active');
+      } else {
+        sekolahBtn.classList.add('active');
+        adminBtn.classList.remove('active');
+      }
+    }
+
+    async function getPassword() {
+      const usernameEmail = document.getElementById('username-email').value.trim();
+      
+      if (!usernameEmail) {
+        alert('Sila masukkan username atau email anda.');
+        return;
+      }
+
+      const btn = event.target;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sedang memproses...';
+      btn.disabled = true;
+
+      try {
+        const response = await fetch('get_password.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            role: selectedRole,
+            username_email: usernameEmail
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById('password-result').textContent = data.password;
+          document.getElementById('step1').classList.add('hidden');
+          document.getElementById('step2').classList.remove('hidden');
+        } else {
+          alert(data.message || 'Username atau email tidak dijumpai.');
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Ralat sistem. Sila cuba lagi.');
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    function copyPassword() {
+      const password = document.getElementById('password-result').textContent;
+      
+      navigator.clipboard.writeText(password).then(() => {
+        alert('Kata laluan telah disalin!');
+      }).catch(() => {
+        // Fallback for older browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = password;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        alert('Kata laluan telah disalin!');
+      });
+    }
+
+    function resetForm() {
+      document.getElementById('username-email').value = '';
+      document.getElementById('password-result').textContent = '******';
+      document.getElementById('step2').classList.add('hidden');
+      document.getElementById('step1').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>]

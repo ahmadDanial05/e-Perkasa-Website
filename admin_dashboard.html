@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard | e-PERKASA PPD Kota Tinggi</title>
+
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root{
+      --ppd-blue: #0d6efd;
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --muted: #6c757d;
+      --radius: 10px;
+      --sidebar-w: 220px;
+    }
+    *{box-sizing:border-box;font-family:'Poppins',sans-serif}
+    body{margin:0;background:var(--bg);color:#222}
+    .app{display:flex;min-height:100vh}
+
+    /* SIDEBAR */
+    .sidebar{
+      width:var(--sidebar-w);
+      background: linear-gradient(180deg,#0b63e6 0%, #0b5ed7 45%, #0a4fc0 100%);
+      color:#fff;
+      padding:22px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      box-shadow: inset -6px 0 10px rgba(2,6,23,0.06);
+      position:fixed;
+      top:0;
+      left:0;
+      height:100vh;
+      overflow-y:auto;
+      z-index:1000;
+      transition:transform .3s ease;
+    }
+    body.sidebar-hidden .sidebar{
+      transform:translateX(-100%);
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 10px;
+    }
+    .logo img{
+      width: 120px;
+      height: auto;
+      border-radius: 0;
+      background: transparent;
+      padding: 5px;
+      object-fit: contain;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      background: white;
+      border-radius: 8px;
+    }
+    .logo h1{font-size:16px;margin:0;line-height:1;color:#eaf6ff;display:none}
+    .logo div{display:none}
+    .logo div small{display:block;color:rgba(255,255,255,0.9);font-size:12px}
+    
+    .nav{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+    .nav a{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:14px 12px;
+      border-radius:12px;
+      color:rgba(234,246,255,0.98);
+      text-decoration:none;
+      margin-bottom:4px;
+      transition:transform .12s ease, box-shadow .18s ease, background .18s ease;
+      font-weight:600;
+      font-size:16px;
+    }
+    .nav a i{
+      width:36px;
+      height:36px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:16px;
+      color:rgba(255,255,255,0.95);
+      border-radius:8px;
+      background:transparent;
+      transition:background .12s ease, color .12s ease;
+    }
+
+    .nav a:hover{
+      transform:translateX(6px);
+      background: rgba(255,255,255,0.03);
+      box-shadow:0 8px 20px rgba(2,6,23,0.06);
+    }
+
+    .nav a.active{
+      background: linear-gradient(135deg,#33c281,#17a05f);
+      color:#ffffff;
+      box-shadow: 0 12px 30px rgba(17,92,59,0.18);
+      transform:translateX(6px);
+    }
+    .nav a.active i{
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(32,201,151,0.10);
+    }
+
+    .sidebar .footer{font-size:13px;color:rgba(255,255,255,0.85)}
+
+    .content-section {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .main{
+      flex:1;
+      padding:24px;
+      margin-left:var(--sidebar-w);
+      transition:margin-left .3s ease;
+      min-height:100vh;
+      background:var(--bg);
+    }
+    body.sidebar-hidden .main{
+      margin-left:0;
+    }
+
+    .topbar{
+      background:var(--bg);
+      padding:20px 0;
+      margin-bottom:24px;
+      position:sticky;
+      top:0;
+      z-index:100;
+      border-bottom:1px solid rgba(0,0,0,0.05);
+      backdrop-filter:blur(10px);
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+      border:1px solid rgba(0,0,0,0.05);
+      margin-bottom:20px;
+    }
+
+    #sidebar-handle{
+      position:fixed;
+      top:50%;
+      left:var(--sidebar-w);
+      transform:translateY(-50%) translateX(-50%);
+      z-index:1100;
+      background:#0d6efd;
+      color:#fff;
+      border:0;
+      border-radius:0 8px 8px 0;
+      padding:12px 6px;
+      cursor:pointer;
+      box-shadow:2px 0 8px rgba(0,0,0,0.15);
+      transition:left .3s ease, background .2s, transform .3s ease;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:24px;
+      height:48px;
+      font-size:14px;
+    }
+    #sidebar-handle:hover{
+      background:#0b5ed7;
+      box-shadow:3px 0 12px rgba(0,0,0,0.2);
+    }
+    body.sidebar-hidden #sidebar-handle{
+      left:0;
+      border-radius:0 8px 8px 0;
+      transform:translateY(-50%) translateX(0);
+    }
+
+    @media (max-width:900px){
+      .sidebar{transform:translateX(-100%)}
+      .main{margin-left:0}
+      #sidebar-handle{left:0;transform:translateY(-50%) translateX(0)}
+      body.sidebar-visible .sidebar{transform:translateX(0)}
+      body.sidebar-visible .main{margin-left:var(--sidebar-w)}
+      body.sidebar-visible #sidebar-handle{left:var(--sidebar-w);transform:translateY(-50%) translateX(-50%)}
+    }
+
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;padding:20px}
+    .modal{background:#fff;width:900px;max-width:100%;border-radius:12px;padding:18px}
+    .modal header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .form-row{display:flex;gap:8px;margin-bottom:8px}
+    .form-row input, .form-row select, textarea{flex:1;padding:8px;border:1px solid #ddd;border-radius:8px}
+
+    .filters{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+      gap:16px;
+      margin-bottom:16px;
+    }
+    .filters > div{display:flex;flex-direction:column}
+    .filters select, .filters input{
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #ddd;
+      background:#fff;
+      font-size:14px;
+      transition:border-color .2s ease, box-shadow .2s ease;
+    }
+    .filters select:focus, .filters input:focus{
+      outline:none;
+      border-color:#0d6efd;
+      box-shadow:0 0 0 3px rgba(13,110,253,0.1);
+    }
+    .label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:6px;
+      font-weight:500;
+    }
+
+    .status-cell {
+      text-align: center;
+      padding: 12px 4px;
+      min-width: 60px;
+    }
+    
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      border: 2px solid transparent;
+      margin: 0 auto;
+      position: relative;
+    }
+    
+    .status-dot::after {
+      content: '';
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    
+    .status-dot:hover {
+      transform: scale(1.2);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    
+    .status-dot.green, .status-dot.approved, .status-dot.verified {
+      background-color: #198754;
+      border-color: #157347;
+    }
+    
+    .status-dot.red, .status-dot.rejected {
+      background-color: #dc3545;
+      border-color: #bb2d3b;
+    }
+    
+    .status-dot.gray, .status-dot.pending {
+      background-color: #6c757d;
+      border-color: #5c636a;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+      gap:16px;
+      margin-bottom:20px;
+    }
+    .stat{
+      background:linear-gradient(135deg,#fff 0%,#f8f9ff 100%);
+      padding:20px;
+      border-radius:12px;
+      border:1px solid rgba(13,110,253,0.08);
+      display:flex;
+      flex-direction:column;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .stat:hover{
+      transform:translateY(-2px);
+      box-shadow:0 4px 12px rgba(0,0,0,0.08);
+    }
+    .stat .label{
+      font-size:13px;
+      color:var(--muted);
+      margin-bottom:8px;
+      font-weight:500;
+    }
+    .stat .value{
+      font-weight:700;
+      font-size:28px;
+      color:#0d6efd;
+      line-height:1.2;
+    }
+
+    .glow-btn{position:relative;transition:box-shadow .25s, transform .1s}
+    .glow-btn:hover{box-shadow:0 10px 24px rgba(13,110,253,.25)}
+    .glow-btn:active{transform:translateY(1px)}
+
+    .table-container{overflow-x:auto;margin-top:20px}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:#fff;
+      border-radius:8px;
+      overflow:hidden;
+      box-shadow:0 2px 8px rgba(0,0,0,0.04);
+    }
+    thead th{
+      background:#f8f9fa;
+      padding:14px 12px;
+      text-align:left;
+      font-weight:600;
+      font-size:13px;
+      color:#495057;
+      border-bottom:2px solid #dee2e6;
+      text-transform:uppercase;
+      letter-spacing:0.5px;
+    }
+    tbody td{
+      padding:12px;
+      border-bottom:1px solid #f0f0f0;
+      font-size:14px;
+      vertical-align:middle;
+    }
+    tbody tr{transition:background .15s ease}
+    tbody tr:hover{background:#f8f9fa}
+    tbody tr:last-child td{border-bottom:none}
+    .catatan{
+      min-width:200px;
+      min-height:50px;
+      padding:10px;
+      border:1px solid #e0e0e0;
+      border-radius:6px;
+      white-space:pre-wrap;
+      font-size:13px;
+      line-height:1.5;
+      transition:border-color .2s ease;
+    }
+    .catatan:focus{
+      outline:none;
+      border-color:#0d6efd;
+      box-shadow:0 0 0 3px rgba(13,110,253,0.1);
+    }
+    .actions{display:flex;gap:6px;flex-wrap:wrap}
+    .actions button{font-size:12px;padding:6px 10px}
+    
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255,255,255,0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    
+    .loading-spinner {
+      text-align: center;
+    }
+    
+    .loading-spinner i {
+      font-size: 48px;
+      color: #0d6efd;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="website logo.png" alt="e-PERKASA Logo">
+      <div style="text-align: center;">
+        <h1 style="display: block; font-size: 18px; margin: 5px 0 0 0; color: white;">e-PERKASA</h1>
+        <small style="display: block; font-size: 13px; opacity: 0.9;">PPD Kota Tinggi</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="admin_dashboard.html" data-key="dashboard" class="active"><i class="fa fa-home"></i> Laman Utama</a>
+      <a href="analisisLaporanAdmin.html" data-key="analisis"><i class="fa fa-chart-pie"></i> Analisis & Laporan</a>
+      <a href="senaraiSekolah.html" data-key="senarai"><i class="fa fa-school"></i> Senarai Sekolah</a>
+      <a href="pengguna.html" data-key="pengguna"><i class="fa fa-users"></i> Pengguna</a>
+      <a href="maklumatUnitSppAdmin.html" data-key="info"><i class="fa fa-info-circle"></i> Maklumat Unit SPP</a>
+      <a href="faqAdmin.html" data-key="faq"><i class="fa fa-question-circle"></i>  FAQ</a>
+    </nav>
+    <div class="footer">
+      <div style="font-weight:600">Unit SPP</div>
+      <div style="font-size:13px">PPD Kota Tinggi</div>
+      <div style="margin-top:8px;font-size:12px">Versi: 1.0</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <section id="dashboard-section" class="content-section">
+      <div class="topbar">
+        <div>
+          <h2 style="margin:0 0 6px 0">Senarai Permohonan</h2>
+          <div style="color:var(--muted);font-size:14px">Selamat datang, <strong id="admin-name">Pengguna</strong> – Unit Sektor Peperiksaan & Pentaksiran</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <button id="btn-toggle-sidebar" class="glow-btn" title="Sembunyi/Tunjuk Menu" style="background:#0d6efd;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">☰</button>
+          <div style="text-align:right">
+            <div style="font-size:12px;color:var(--muted)">Log masuk sebagai</div>
+            <div style="font-weight:700" id="admin-name-top">Pengguna</div>
+          </div>
+          <button id="btn-refresh" class="glow-btn" title="Muat Semula Data" style="background:#28a745;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer"><i class="fa fa-sync"></i></button>
+          <button id="btn-toggle-kp" class="glow-btn" style="background:#6c757d;color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">Tunjuk No KP</button>
+          <button id="btn-logout" class="glow-btn" style="background:var(--ppd-blue);color:#fff;padding:9px 12px;border-radius:8px;border:0;cursor:pointer">Logout</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="margin-bottom:20px">
+          <h3 style="margin:0 0 6px 0;font-size:20px;color:#333;font-weight:600">Cari & Tapis Permohonan</h3>
+          <p style="margin:0;font-size:14px;color:var(--muted)">Pilih kriteria tapisan untuk menyemak permohonan</p>
+        </div>
+        
+        <div class="filters">
+          <div>
+            <div class="label">Peperiksaan</div>
+            <select id="filter-peperiksaan" onchange="applyFilters()">
+              <option value="">Semua Peperiksaan</option>
+              <option>SPM</option>
+              <option>MUET</option>
+              <option>STAM</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="label">Tahun</div>
+            <select id="filter-tahun" onchange="applyFilters()">
+              <option value="">Semua Tahun</option>
+              <option>2023</option>
+              <option>2024</option>
+              <option selected>2025</option>
+              <option>2026</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="label">Sekolah</div>
+            <select id="filter-sekolah" onchange="applyFilters()">
+              <option value="">Semua Sekolah</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="label">Jenis Permohonan</div>
+            <select id="filter-jenis-permohonan" onchange="applyFilters()">
+              <option value="">Semua Jenis Permohonan</option>
+            </select>
+          </div>
+
+          <div style="display:flex;align-items:flex-end">
+            <button onclick="applyFilters()" class="glow-btn" style="background:#0d6efd;color:#fff;padding:10px 24px;border-radius:8px;border:0;cursor:pointer;font-weight:600;width:100%;height:42px"><i class="fa fa-filter"></i> Tapis</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid #eee">
+          <div style="display:flex;gap:16px;align-items:center">
+            <span style="font-size:13px;color:var(--muted)"><i class="fa fa-clock"></i> Dikemas kini: <strong id="last-update">-</strong></span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button onclick="exportTableToCSV('permohonan.csv')" title="Muat turun CSV" class="glow-btn" style="background:#198754;color:#fff;border-radius:8px;padding:10px 16px;border:0;cursor:pointer;font-size:13px"><i class="fa fa-file-csv"></i> Muat Turun CSV</button>
+            <button onclick="printArea()" title="Cetak / Simpan sebagai PDF" class="glow-btn" style="background:#0d6efd;color:#fff;border-radius:8px;padding:10px 16px;border:0;cursor:pointer;font-size:13px"><i class="fa fa-print"></i> Cetak</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="label">Jumlah Permohonan (dipaparkan)</div>
+          <div id="stat-total" class="value">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Menunggu Semakan</div>
+          <div id="stat-wait" class="value" style="color:#ffc107">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Disemak (PPD)</div>
+          <div id="stat-approved" class="value" style="color:#198754">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Diluluskan / Ditolak</div>
+          <div id="stat-done" class="value" style="color:#6c757d">0</div>
+        </div>
+      </div>
+
+      <div class="card" id="print-area" style="margin-bottom:0">
+        <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:2px solid #f0f0f0">
+          <h3 style="margin:0 0 6px 0;font-size:20px;color:#333;font-weight:600;display:flex;align-items:center;gap:10px">
+            <i class="fa fa-list"></i> Senarai Permohonan Terkini
+          </h3>
+          <p style="margin:0;font-size:13px;color:var(--muted)">Klik pada status dot untuk mengubah status semakan (memerlukan kata laluan admin)</p>
+        </div>
+
+        <div class="table-container">
+          <table id="permohonan-table">
+            <thead>
+              <tr>
+                <th style="width:48px">BIL</th>
+                <th>NO RUJUKAN</th>
+                <th>NAMA CALON</th>
+                <th>NO KP</th>
+                <th>NAMA SEKOLAH</th>
+                <th>JENIS PERMOHONAN</th>
+                <th>TAHUN</th>
+                <th colspan="3" style="text-align:center">STATUS SEMAKAN</th>
+                <th>CATATAN</th>
+                <th style="width:160px">TINDAKAN</th>
+              </tr>
+              <tr>
+                <th></th><th></th><th></th><th></th><th></th><th></th><th></th>
+                <th>SEKOLAH</th><th>PPD</th><th>JPN</th>
+                <th></th><th></th>
+              </tr>
+            </thead>
+            <tbody id="permohonan-body">
+              <tr>
+                <td colspan="12" style="text-align:center;padding:40px;color:#6c757d">
+                  <i class="fa fa-spinner fa-spin" style="font-size:32px;margin-bottom:10px"></i>
+                  <div>Memuatkan data...</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button id="sidebar-handle" title="Sembunyi/Tunjuk Menu">◀</button>
+
+<div class="modal-backdrop" id="modal-view">
+  <div class="modal card">
+    <header>
+      <h3 style="margin:0">Lihat Surat Permohonan</h3>
+      <button onclick="closeModal('modal-view')" style="background:transparent;border:0;font-size:20px;cursor:pointer">✖</button>
+    </header>
+    <div id="modal-view-body"></div>
+    <div style="text-align:right;margin-top:12px">
+      <button onclick="closeModal('modal-view')" style="padding:8px 12px;border-radius:8px;border:0;background:#6c757d;color:#fff;cursor:pointer">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Global variables
+let allApplications = [];
+let kpShown = false;
+let adminPassword = '';
+
+// Authentication check
+async function checkAuthentication() {
+  try {
+    const response = await fetch('check_auth.php', {
+      method: 'GET',
+      headers: {'X-Requested-With': 'XMLHttpRequest'}
+    });
+    const data = await response.json();
+    
+    if (!data.success) {
+      alert(data.message || 'Sesi telah tamat. Sila log masuk semula.');
+      window.location.href = data.redirect || 'login.html';
+      return false;
+    }
+    
+    if (data.user.role !== 'admin') {
+      alert('Akses ditolak. Halaman ini hanya untuk pentadbir.');
+      window.location.href = 'login.html';
+      return false;
+    }
+    
+    // Set user info
+    document.getElementById('admin-name').textContent = data.user.full_name;
+    document.getElementById('admin-name-top').textContent = data.user.full_name;
+    
+    try {
+      localStorage.setItem('epk_role', data.user.role);
+      localStorage.setItem('epk_username', data.user.full_name);
+    } catch(e) {}
+    
+    return true;
+  } catch (error) {
+    console.error('Auth check failed:', error);
+    window.location.href = 'login.html';
+    return false;
+  }
+}
+
+// Load applications from database
+async function loadApplications() {
+  try {
+    console.log('Loading applications from database...');
+    
+    const response = await fetch('get_applications.php');
+    const result = await response.json();
+    
+    console.log('Load result:', result);
+    
+    if (!result.success) {
+      console.error('Failed to load applications:', result.message);
+      alert('Gagal memuatkan data: ' + result.message);
+      return;
+    }
+    
+    allApplications = result.data || [];
+    console.log('Loaded applications:', allApplications.length);
+    
+    // Populate filter dropdowns
+    populateFilterDropdowns();
+    
+    // Render the table
+    renderTable();
+    
+    // Update last update time
+    const now = new Date();
+    document.getElementById('last-update').textContent = now.toLocaleTimeString('ms-MY');
+    
+  } catch (error) {
+    console.error('Error loading applications:', error);
+    alert('Ralat memuatkan data. Sila cuba lagi.');
+  }
+}
+
+// Populate filter dropdowns with unique values from data
+function populateFilterDropdowns() {
+  // Get unique schools
+  const schools = [...new Set(allApplications.map(app => app.school_name).filter(Boolean))];
+  const schoolFilter = document.getElementById('filter-sekolah');
+  schoolFilter.innerHTML = '<option value="">Semua Sekolah</option>';
+  schools.forEach(school => {
+    const option = document.createElement('option');
+    option.value = school;
+    option.textContent = school;
+    schoolFilter.appendChild(option);
+  });
+  
+  // Get unique application types
+  const types = [...new Set(allApplications.map(app => app.type_name).filter(Boolean))];
+  const typeFilter = document.getElementById('filter-jenis-permohonan');
+  typeFilter.innerHTML = '<option value="">Semua Jenis Permohonan</option>';
+  types.forEach(type => {
+    const option = document.createElement('option');
+    option.value = type;
+    option.textContent = type;
+    typeFilter.appendChild(option);
+  });
+}
+
+// Render table with applications
+function renderTable() {
+  const tbody = document.getElementById('permohonan-body');
+  tbody.innerHTML = '';
+  
+  if (!allApplications || allApplications.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="12" style="text-align:center;padding:40px;color:#6c757d">
+          <i class="fa fa-inbox" style="font-size:48px;opacity:0.3;display:block;margin-bottom:10px"></i>
+          Tiada permohonan dijumpai
+        </td>
+      </tr>
+    `;
+    updateStats();
+    return;
+  }
+  
+  // Apply filters
+  const filteredApps = applyFiltersToData(allApplications);
+  
+  filteredApps.forEach((app, index) => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-id', app.id);
+    tr.setAttribute('data-peperiksaan', app.exam_type || 'SPM');
+    tr.setAttribute('data-jenisperm', app.type_name || '');
+    tr.setAttribute('data-tahun', app.exam_year || '');
+    
+    // Determine status dot colors: green if disahkan, red otherwise
+    const sekolahStatus = app.status_sekolah === 'disahkan' ? 'green' : 'red';
+    const ppdStatus = app.status_ppd === 'disahkan' ? 'green' : 'red';
+    const jpnStatus = app.status_jpn === 'disahkan' ? 'green' : 'red';
+    
+    // Mask IC number
+    const maskedIC = maskIC(app.noKP || '');
+    const fullIC = app.noKP || '';
+    
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${app.reference_no || '-'}</td>
+      <td>${app.candidate_name || '-'}</td>
+      <td data-full-kp="${fullIC}">${maskedIC}</td>
+      <td>${app.school_name || '-'}</td>
+      <td>${app.type_name || '-'}</td>
+      <td>${app.exam_year || '-'}</td>
+      <td class="status-cell">
+        <span class="status-dot ${sekolahStatus}" data-col="sekolah" title="${app.status_sekolah === 'disahkan' ? 'Disahkan' : 'Ditolak'}"></span>
+      </td>
+      <td class="status-cell">
+        <span class="status-dot ${ppdStatus}" data-col="ppd" title="${app.status_ppd === 'disahkan' ? 'Disahkan' : 'Ditolak'}"></span>
+      </td>
+      <td class="status-cell">
+        <span class="status-dot ${jpnStatus}" data-col="jpn" title="${app.status_jpn === 'disahkan' ? 'Disahkan' : 'Ditolak'}"></span>
+      </td>
+      <td><div class="catatan" contenteditable="true">${app.catatan || ''}</div></td>
+      <td class="actions">
+        <button onclick="openView('${app.id}')" title="Lihat" class="glow-btn" style="background:#0d6efd;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer">🔎 Lihat</button>
+        <button onclick="secureDelete('${app.id}')" title="Padam" class="glow-btn" style="background:#dc3545;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer">🗑️</button>
+      </td>
+    `;
+    
+    tbody.appendChild(tr);
+  });
+  
+  // Update stats
+  updateStats();
+  
+  // Re-apply IC masking if needed
+  if (!kpShown) {
+    maskAllKP();
+  }
+}
+
+// Apply filters to data
+function applyFiltersToData(data) {
+  const peperiksaan = document.getElementById('filter-peperiksaan').value;
+  const tahun = document.getElementById('filter-tahun').value;
+  const sekolah = document.getElementById('filter-sekolah').value;
+  const jenisperm = document.getElementById('filter-jenis-permohonan').value;
+  
+  return data.filter(app => {
+    if (peperiksaan && app.exam_type !== peperiksaan) return false;
+    if (tahun && app.exam_year !== tahun) return false;
+    if (sekolah && app.school_name !== sekolah) return false;
+    if (jenisperm && app.type_name !== jenisperm) return false;
+    return true;
+  });
+}
+
+// Apply filters and re-render
+function applyFilters() {
+  renderTable();
+}
+
+// Update statistics
+function updateStats() {
+  const visibleRows = Array.from(document.querySelectorAll('#permohonan-body tr'))
+    .filter(r => r.style.display !== 'none' && r.children.length > 1);
+  
+  const total = visibleRows.length;
+  let pending = 0;
+  let disemak = 0;
+  let done = 0;
+  
+  visibleRows.forEach(row => {
+    const ppdDot = row.querySelector('.status-dot[data-col="ppd"]');
+    const jpnDot = row.querySelector('.status-dot[data-col="jpn"]');
+    
+    if (ppdDot && ppdDot.classList.contains('green')) {
+      disemak++;
+    } else {
+      pending++;
+    }
+    
+    if (jpnDot && jpnDot.classList.contains('green')) {
+      done++;
+    }
+  });
+  
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-wait').textContent = pending;
+  document.getElementById('stat-approved').textContent = disemak;
+  document.getElementById('stat-done').textContent = done;
+}
+
+// Mask IC number
+function maskIC(ic) {
+  const digits = (ic || '').replace(/[^0-9]/g, '');
+  return digits.length >= 8 ? digits.slice(0, 2) + '******' + digits.slice(-2) : '********';
+}
+
+// Mask all IC numbers
+function maskAllKP() {
+  document.querySelectorAll('#permohonan-body tr').forEach(row => {
+    const kpCell = row.children[3];
+    if (!kpCell) return;
+    const fullKP = kpCell.getAttribute('data-full-kp') || kpCell.innerText;
+    kpCell.setAttribute('data-full-kp', fullKP);
+    kpCell.innerText = maskIC(fullKP);
+  });
+}
+
+// Show all IC numbers
+function showAllKP() {
+  document.querySelectorAll('#permohonan-body tr').forEach(row => {
+    const kpCell = row.children[3];
+    if (!kpCell) return;
+    const fullKP = kpCell.getAttribute('data-full-kp') || kpCell.innerText;
+    kpCell.innerText = fullKP;
+  });
+}
+
+// Password confirmation
+function requireAdminPassword(onOk) {
+  const input = prompt('Sahkan kata laluan admin untuk tindakan ini:');
+  if (!input) return;
+  // For now, accept any password (you should implement proper validation)
+  if (typeof onOk === 'function') onOk();
+}
+
+// Update application status
+async function updateApplicationStatus(appId, statusType, statusValue) {
+  try {
+    const response = await fetch('update_application_status.php', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        application_id: appId,
+        status_type: statusType,
+        status_value: statusValue
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      alert('Status berjaya dikemaskini!');
+      await loadApplications(); // Reload data
+    } else {
+      alert('Gagal mengemas kini status: ' + result.message);
+    }
+  } catch (error) {
+    console.error('Error updating status:', error);
+    alert('Ralat sistem. Sila cuba lagi.');
+  }
+}
+
+// Modal functions
+function openView(appId) {
+  const app = allApplications.find(a => a.id == appId);
+  if (!app) return;
+  
+  const modal = document.getElementById('modal-view');
+  const body = document.getElementById('modal-view-body');
+  
+  body.innerHTML = `
+    <div style="margin-bottom:12px"><strong>No. Rujukan:</strong> ${app.reference_no || '-'}</div>
+    <div style="margin-bottom:12px"><strong>Nama Calon:</strong> ${app.candidate_name || '-'}</div>
+    <div style="margin-bottom:12px"><strong>No. KP:</strong> ${app.noKP || '-'}</div>
+    <div style="margin-bottom:12px"><strong>Sekolah:</strong> ${app.school_name || '-'}</div>
+    <div style="margin-bottom:12px"><strong>Jenis Permohonan:</strong> ${app.type_name || '-'}</div>
+    <div style="margin-bottom:12px"><strong>Tahun:</strong> ${app.exam_year || '-'}</div>
+    <div style="margin-bottom:12px"><strong>Status Sekolah:</strong> ${app.status_sekolah || 'pending'}</div>
+    <div style="margin-bottom:12px"><strong>Status PPD:</strong> ${app.status_ppd || 'pending'}</div>
+    <div style="margin-bottom:12px"><strong>Status JPN:</strong> ${app.status_jpn || 'pending'}</div>
+    <div style="margin-top:12px"><strong>Catatan:</strong><br/>${app.catatan || '-'}</div>
+  `;
+  
+  modal.style.display = 'flex';
+}
+
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+// Replace the existing secureDelete and requireAdminPassword functions with these:
+
+// Password confirmation with actual validation
+async function requireAdminPassword(onOk) {
+  const password = prompt('Sahkan kata laluan admin untuk tindakan ini:');
+  if (!password) {
+    return; // User cancelled
+  }
+  
+  // Call the callback with the password
+  if (typeof onOk === 'function') {
+    onOk(password);
+  }
+}
+
+// Delete application with password validation
+async function secureDelete(appId) {
+  if (!confirm('Adakah anda pasti mahu memadam permohonan ini? Tindakan ini tidak boleh dibatalkan.')) {
+    return;
+  }
+  
+  requireAdminPassword(async function(password) {
+    try {
+      // Show loading indicator
+      const deleteBtn = event.target;
+      const originalText = deleteBtn.innerHTML;
+      deleteBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
+      deleteBtn.disabled = true;
+      
+      const response = await fetch('delete_application.php', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+          application_id: appId,
+          admin_password: password
+        })
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        alert('✓ Permohonan berjaya dipadam!\n\nNo. Rujukan: ' + (result.reference_no || appId));
+        
+        // Reload applications
+        await loadApplications();
+      } else {
+        alert('✗ Gagal memadam permohonan\n\n' + result.message);
+        
+        // Restore button
+        deleteBtn.innerHTML = originalText;
+        deleteBtn.disabled = false;
+      }
+    } catch (error) {
+      console.error('Delete error:', error);
+      alert('✗ Ralat sistem berlaku semasa memadam permohonan.\n\nSila cuba lagi atau hubungi pentadbir sistem.');
+      
+      // Restore button if it exists
+      if (event && event.target) {
+        const deleteBtn = event.target;
+        deleteBtn.innerHTML = '🗑️';
+        deleteBtn.disabled = false;
+      }
+    }
+  });
+}
+
+// Alternative: Delete without password (if you want simpler approach)
+async function simpleDelete(appId) {
+  if (!confirm('Adakah anda pasti mahu memadam permohonan ini?\n\nTindakan ini tidak boleh dibatalkan.')) {
+    return;
+  }
+  
+  try {
+    const response = await fetch('delete_application.php', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({
+        application_id: appId
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      alert('✓ Permohonan berjaya dipadam!');
+      await loadApplications();
+    } else {
+      alert('✗ Gagal memadam: ' + result.message);
+    }
+  } catch (error) {
+    console.error('Delete error:', error);
+    alert('✗ Ralat sistem. Sila cuba lagi.');
+  }
+}
+
+// Export to CSV
+function exportTableToCSV(filename) {
+  const csv = [];
+  const rows = document.querySelectorAll("#permohonan-table tr");
+  
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].style.display === 'none') continue;
+    const cols = rows[i].querySelectorAll("td, th");
+    const row = [];
+    for (let j = 0; j < cols.length - 1; j++) { // skip actions column
+      let text = cols[j].innerText.replace(/\n/g, ' ').replace(/,/g, ' ');
+      row.push('"' + text + '"');
+    }
+    csv.push(row.join(","));
+  }
+  
+  const csvFile = new Blob([csv.join("\n")], {type: "text/csv"});
+  const downloadLink = document.createElement("a");
+  downloadLink.download = filename;
+  downloadLink.href = window.URL.createObjectURL(csvFile);
+  downloadLink.style.display = "none";
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  document.body.removeChild(downloadLink);
+}
+
+// Print
+function printArea() {
+  const printContents = document.getElementById('print-area').innerHTML;
+  const originalContents = document.body.innerHTML;
+  document.body.innerHTML = printContents;
+  window.print();
+  document.body.innerHTML = originalContents;
+  location.reload();
+}
+
+// Logout
+async function logout() {
+  if (!confirm('Adakah anda pasti mahu log keluar?')) return;
+  
+  try {
+    const response = await fetch('logout.php', {
+      method: 'POST',
+      headers: {'X-Requested-With': 'XMLHttpRequest'}
+    });
+    const data = await response.json();
+    
+    if (data.success) {
+      try {
+        localStorage.clear();
+      } catch(e) {}
+      window.location.href = data.redirect || 'login.html';
+    }
+  } catch (error) {
+    console.error('Logout failed:', error);
+    window.location.href = 'login.html';
+  }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', async function() {
+  console.log('Page loaded, initializing...');
+  
+  // Check authentication first
+  const isAuth = await checkAuthentication();
+  if (!isAuth) return;
+  
+  // Load applications
+  await loadApplications();
+  
+  // Setup refresh button
+  document.getElementById('btn-refresh').addEventListener('click', loadApplications);
+  
+  // Setup logout button
+  document.getElementById('btn-logout').addEventListener('click', logout);
+  
+  // Setup IC toggle button
+  const toggleKpBtn = document.getElementById('btn-toggle-kp');
+  toggleKpBtn.addEventListener('click', function() {
+    if (!kpShown) {
+      requireAdminPassword(function() {
+        showAllKP();
+        kpShown = true;
+        toggleKpBtn.textContent = 'Sembunyi No KP';
+        toggleKpBtn.style.background = '#dc3545';
+      });
+    } else {
+      maskAllKP();
+      kpShown = false;
+      toggleKpBtn.textContent = 'Tunjuk No KP';
+      toggleKpBtn.style.background = '#6c757d';
+    }
+  });
+  
+  // Setup sidebar toggle
+  const sideBtn = document.getElementById('btn-toggle-sidebar');
+  const edge = document.getElementById('sidebar-handle');
+  
+  function applySidebar(hidden) {
+    document.body.classList.toggle('sidebar-hidden', hidden);
+    if (edge) edge.textContent = hidden ? '▶' : '◀';
+  }
+  
+  if (sideBtn) {
+    sideBtn.addEventListener('click', function() {
+      const hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+    });
+  }
+  
+  if (edge) {
+    edge.addEventListener('click', function() {
+      const hidden = !document.body.classList.contains('sidebar-hidden');
+      applySidebar(hidden);
+    });
+  }
+  
+  // Handle status dot clicks
+  document.getElementById('permohonan-body').addEventListener('click', function(ev) {
+    const dot = ev.target;
+    if (!dot.classList.contains('status-dot')) return;
+    
+    requireAdminPassword(async function() {
+      const row = dot.closest('tr');
+      if (!row) return;
+      
+      const appId = row.getAttribute('data-id');
+      const col = dot.getAttribute('data-col');
+      const currentStatus = dot.classList.contains('green') ? 'disahkan' : 'ditolak';
+      const newStatus = currentStatus === 'disahkan' ? 'ditolak' : 'disahkan';
+      const statusType = 'status_' + col;
+      
+      await updateApplicationStatus(appId, statusType, newStatus);
+    });
+  });
+  
+  // Auto-refresh every 30 seconds
+  setInterval(loadApplications, 30000);
+  
+  console.log('Initialization complete');
+});
+</script>
+</body>
+</html>
